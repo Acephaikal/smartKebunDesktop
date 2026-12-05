@@ -127,9 +127,11 @@ Aplikasi satu jendela (min. 1120x700), sidebar hijau di kiri dengan CardLayout d
 - Kartu "Hasil analisis": kotak teks hasil analisis dan panen.
 
 **Halaman Riwayat**
-- Kepala: judul, tombol "Export" (CSV), baris pesan.
+- Kepala: judul, tombol "Export ke Excel" (hasilnya CSV), baris pesan.
 - Kartu: kolom cari, jumlah riwayat, tombol "Hapus terpilih" dan "Bersihkan semua".
-- Tabel: ID, Waktu, Tanaman, Lembap, Suhu, Air, Jadwal siram, Pemupukan, Rekomendasi.
+- Tabel: ID, Waktu, Tanaman, Lembap, Suhu, Air, Rekomendasi.
+- Panel detail di bawah tabel: "Jadwal siram" dan "Pemupukan", terisi saat satu baris dipilih (datanya tetap ikut pencarian dan ekspor CSV).
+- Halaman dapat digulir bila jendela sempit.
 
 **Catatan:** untuk laporan, ganti deskripsi ini dengan screenshot asli (lihat checklist di bawah).
 
