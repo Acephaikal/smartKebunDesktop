@@ -3,7 +3,12 @@ package view;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.GraphicsEnvironment;
+import java.awt.RenderingHints;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
 import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -11,8 +16,13 @@ import java.util.Locale;
 import java.util.Set;
 import javax.swing.BorderFactory;
 import javax.swing.JComponent;
+import javax.swing.DefaultListCellRenderer;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JLabel;
+import javax.swing.JList;
 import javax.swing.JTable;
+import javax.swing.plaf.basic.BasicComboBoxUI;
 import javax.swing.SwingConstants;
 import javax.swing.border.Border;
 import javax.swing.table.DefaultTableCellRenderer;
@@ -104,15 +114,73 @@ public final class Tema {
         c.setFont(font(Font.PLAIN, 14));
         c.setForeground(TEKS);
         c.setBackground(Color.WHITE);
-        Border garis = BorderFactory.createLineBorder(GARIS);
-        c.setBorder(BorderFactory.createCompoundBorder(garis, BorderFactory.createEmptyBorder(6, 10, 6, 10)));
+        c.setBorder(borderInput(GARIS));
+        // Garis hijau saat kolom dipilih, agar jelas mana yang sedang diisi.
+        c.addFocusListener(new FocusAdapter() {
+            @Override public void focusGained(FocusEvent e) { c.setBorder(borderInput(HIJAU)); }
+            @Override public void focusLost(FocusEvent e) { c.setBorder(borderInput(GARIS)); }
+        });
     }
 
-    /** Combo tetap memakai bentuk bawaan agar tombol panahnya rapi; hanya font dan warna yang disamakan. */
-    public static void gayaCombo(javax.swing.JComboBox<?> c) {
+    private static Border borderInput(Color warna) {
+        return BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(warna),
+                BorderFactory.createEmptyBorder(6, 10, 6, 10));
+    }
+
+    /** Combo datar: garis tipis, panah kecil, dan isi daftar yang lapang, selaras dengan kolom teks. */
+    public static void gayaCombo(JComboBox<?> c) {
+        c.setUI(new ComboDatar());
         c.setFont(font(Font.PLAIN, 14));
         c.setForeground(TEKS);
         c.setBackground(Color.WHITE);
+        c.setBorder(BorderFactory.createLineBorder(GARIS));
+        c.setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
+        c.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> list, Object value, int index,
+                                                          boolean isSelected, boolean hasFocus) {
+                super.getListCellRendererComponent(list, value, index, isSelected, false);
+                setFont(font(Font.PLAIN, 14));
+                setForeground(TEKS);
+                setBackground(isSelected && index >= 0 ? new Color(0xD3EBDC) : Color.WHITE);
+                setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
+                return this;
+            }
+        });
+    }
+
+    private static class ComboDatar extends BasicComboBoxUI {
+        @Override
+        protected JButton createArrowButton() {
+            JButton b = new JButton() {
+                @Override
+                protected void paintComponent(Graphics g) {
+                    Graphics2D g2 = (Graphics2D) g.create();
+                    g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                    g2.setColor(TEKS_REDUP);
+                    g2.setStroke(new java.awt.BasicStroke(1.8f, java.awt.BasicStroke.CAP_ROUND,
+                            java.awt.BasicStroke.JOIN_ROUND));
+                    int cx = getWidth() / 2;
+                    int cy = getHeight() / 2;
+                    g2.drawLine(cx - 4, cy - 2, cx, cy + 2);
+                    g2.drawLine(cx, cy + 2, cx + 4, cy - 2);
+                    g2.dispose();
+                }
+            };
+            b.setContentAreaFilled(false);
+            b.setBorderPainted(false);
+            b.setFocusPainted(false);
+            b.setOpaque(false);
+            b.setBorder(BorderFactory.createEmptyBorder());
+            b.setPreferredSize(new java.awt.Dimension(34, 10));
+            return b;
+        }
+
+        @Override
+        public void paintCurrentValueBackground(Graphics g, java.awt.Rectangle bounds, boolean hasFocus) {
+            g.setColor(Color.WHITE);
+            g.fillRect(bounds.x, bounds.y, bounds.width, bounds.height);
+        }
     }
 
     public static void gayaTabel(JTable t) {
