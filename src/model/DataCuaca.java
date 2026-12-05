@@ -1,14 +1,13 @@
 package model;
 
-/** Cuaca terkini untuk satu lokasi. */
 public class DataCuaca {
-    private final double suhuUdara;             // °C
-    private final double kelembapanUdara;       // %
-    private final double curahHujanMm;          // mm
-    private final double estimasiKelembapanTanah; // % (0-100)
-    private final String kondisi;               // contoh: "Cerah berawan"
-    private final String waktuPengamatan;       // contoh: "14:30"
-    private final boolean simulasi;             // true bila bukan data API sungguhan
+    private final double suhuUdara;
+    private final double kelembapanUdara;
+    private final double curahHujanMm;
+    private final double estimasiKelembapanTanah; 
+    private final String kondisi;               
+    private final String waktuPengamatan;       
+    private final boolean simulasi;             
 
     public DataCuaca(double suhuUdara, double kelembapanUdara, double curahHujanMm,
                      double estimasiKelembapanTanah, String kondisi,
