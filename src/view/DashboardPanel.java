@@ -1,5 +1,5 @@
 package view;
- 
+
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
@@ -39,7 +39,7 @@ import service.PanenService;
 
 /**
  *
-- @author Ilyas
+ * @author Ilyas
  */
 
 /** Halaman utama: cuaca terkini sebagai sorotan, lalu ringkasan kondisi kebun. */
@@ -85,7 +85,15 @@ public class DashboardPanel extends JPanel implements HalamanSegar {
     };
     private final JTable tabelPerhatian = new JTable(modelPerhatian);
     private final CardLayout kartuDaftar = new CardLayout();
-    private final JPanel areaDaftar = new JPanel(kartuDaftar);
+    private final JPanel areaDaftar = new JPanel(kartuDaftar) {
+        @Override
+        public Dimension getPreferredSize() {
+            for (java.awt.Component c : getComponents()) {
+                if (c.isVisible()) return c.getPreferredSize();
+            }
+            return super.getPreferredSize();
+        }
+    };
     private final JLabel lblJudulKosong = new JLabel("", JLabel.CENTER);
     private final JLabel lblKosong = new JLabel("", JLabel.CENTER);
     private final TombolModern btnCobaLagi = new TombolModern("Coba lagi", TombolModern.Gaya.SEKUNDER);
@@ -104,7 +112,7 @@ public class DashboardPanel extends JPanel implements HalamanSegar {
         setLayout(new BorderLayout());
         setBackground(Tema.LATAR);
 
-        JPanel isi = new IsiGulir();
+        HalamanGulir isi = new HalamanGulir(720);
         isi.setLayout(new BoxLayout(isi, BoxLayout.Y_AXIS));
         isi.setBackground(Tema.LATAR);
         isi.setBorder(BorderFactory.createEmptyBorder(22, 32, 24, 32));
@@ -117,12 +125,7 @@ public class DashboardPanel extends JPanel implements HalamanSegar {
         isi.add(Box.createVerticalStrut(16));
         isi.add(buatDaftarPerhatian());
 
-        JScrollPane gulir = new JScrollPane(isi, ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED,
-                ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-        gulir.setBorder(null);
-        gulir.getVerticalScrollBar().setUnitIncrement(18);
-        gulir.getViewport().setBackground(Tema.LATAR);
-        add(gulir, BorderLayout.CENTER);
+        add(HalamanGulir.bungkus(isi), BorderLayout.CENTER);
 
         txtCari.addActionListener(e -> aksiCari());
         btnCari.addActionListener(e -> aksiCari());
@@ -166,21 +169,46 @@ public class DashboardPanel extends JPanel implements HalamanSegar {
         baris.setOpaque(false);
         baris.setAlignmentX(LEFT_ALIGNMENT);
 
-        GridBagConstraints c = new GridBagConstraints();
-        c.gridy = 0;
-        c.fill = GridBagConstraints.BOTH;
-        c.weighty = 1.0;
-
-        c.gridx = 0;
-        c.weightx = 1.0;
-        c.insets = new Insets(0, 0, 0, 20);
-        baris.add(buatKartuCuaca(), c);
-
-        c.gridx = 1;
-        c.weightx = 0;
-        c.insets = new Insets(0, 0, 0, 0);
-        baris.add(buatPanelLokasi(), c);
+        final KartuPanel cuaca = buatKartuCuaca();
+        final KartuPanel lokasi = buatPanelLokasi();
+        final boolean[] sempit = {false};
+        susunBarisAtas(baris, cuaca, lokasi, false);
+        // Di jendela sempit, kartu lokasi pindah ke bawah kartu cuaca agar tidak berdesakan.
+        baris.addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override
+            public void componentResized(java.awt.event.ComponentEvent e) {
+                boolean s = baris.getWidth() < 860;
+                if (s != sempit[0]) {
+                    sempit[0] = s;
+                    susunBarisAtas(baris, cuaca, lokasi, s);
+                    baris.revalidate();
+                }
+            }
+        });
         return baris;
+    }
+
+    private void susunBarisAtas(JPanel baris, JPanel cuaca, JPanel lokasi, boolean sempit) {
+        baris.removeAll();
+        GridBagConstraints c = new GridBagConstraints();
+        c.fill = GridBagConstraints.BOTH;
+        c.weightx = 1.0;
+        if (sempit) {
+            c.gridx = 0; c.gridy = 0; c.weighty = 0;
+            c.insets = new Insets(0, 0, 16, 0);
+            baris.add(cuaca, c);
+            c.gridy = 1;
+            c.insets = new Insets(0, 0, 0, 0);
+            baris.add(lokasi, c);
+        } else {
+            c.gridy = 0; c.weighty = 1.0;
+            c.gridx = 0;
+            c.insets = new Insets(0, 0, 0, 20);
+            baris.add(cuaca, c);
+            c.gridx = 1; c.weightx = 0;
+            c.insets = new Insets(0, 0, 0, 0);
+            baris.add(lokasi, c);
+        }
     }
 
     /** Sorotan halaman ini: cuaca di lokasi kebun. */
@@ -322,21 +350,22 @@ public class DashboardPanel extends JPanel implements HalamanSegar {
         KartuPanel kartu = new KartuPanel(new BorderLayout(0, 14));
         kartu.setBorder(BorderFactory.createEmptyBorder(20, 22, 20, 22));
         kartu.setAlignmentX(LEFT_ALIGNMENT);
-        kartu.setPreferredSize(new Dimension(0, 240));
-        kartu.setMaximumSize(new Dimension(Integer.MAX_VALUE, 420));
         kartu.add(Tema.judulBagian("Perlu perhatian"), BorderLayout.NORTH);
 
         Tema.gayaTabel(tabelPerhatian);
         tabelPerhatian.getColumnModel().getColumn(1).setCellRenderer(new BadgeRenderer());
-        tabelPerhatian.getColumnModel().getColumn(0).setPreferredWidth(220);
+        tabelPerhatian.getColumnModel().getColumn(0).setPreferredWidth(190);
         tabelPerhatian.getColumnModel().getColumn(1).setPreferredWidth(130);
-        tabelPerhatian.getColumnModel().getColumn(2).setPreferredWidth(520);
-        JScrollPane gulirTabel = new JScrollPane(tabelPerhatian);
-        gulirTabel.setBorder(BorderFactory.createLineBorder(Tema.GARIS));
-        gulirTabel.getViewport().setBackground(Color.WHITE);
+        tabelPerhatian.getColumnModel().getColumn(2).setPreferredWidth(420);
+        // Tabel ditampilkan penuh (halaman yang menggulir), bukan di dalam gulir kedua.
+        JPanel wadahTabel = new JPanel(new BorderLayout());
+        wadahTabel.setBackground(Color.WHITE);
+        wadahTabel.setBorder(BorderFactory.createLineBorder(Tema.GARIS));
+        wadahTabel.add(tabelPerhatian.getTableHeader(), BorderLayout.NORTH);
+        wadahTabel.add(tabelPerhatian, BorderLayout.CENTER);
 
         areaDaftar.setOpaque(false);
-        areaDaftar.add(gulirTabel, "tabel");
+        areaDaftar.add(wadahTabel, "tabel");
         areaDaftar.add(buatKeadaanKosong(), "kosong");
         kartu.add(areaDaftar, BorderLayout.CENTER);
         return kartu;
@@ -364,6 +393,7 @@ public class DashboardPanel extends JPanel implements HalamanSegar {
 
         JPanel p = new JPanel(new GridBagLayout());
         p.setOpaque(false);
+        p.setPreferredSize(new Dimension(0, 170));
         p.add(kolom);
         return p;
     }
@@ -385,6 +415,7 @@ public class DashboardPanel extends JPanel implements HalamanSegar {
         lblKosong.setText(teks);
         btnCobaLagi.setVisible(bisaCoba);
         kartuDaftar.show(areaDaftar, "kosong");
+        areaDaftar.revalidate();
     }
 
     /** Saat data gagal dimuat, angka 0 akan menyesatkan; tampilkan tanda kosong. */
@@ -431,6 +462,7 @@ public class DashboardPanel extends JPanel implements HalamanSegar {
             });
         }
         kartuDaftar.show(areaDaftar, "tabel");
+        areaDaftar.revalidate();
     }
 
     // ------------------------------------------------------------------ cuaca
@@ -547,11 +579,4 @@ public class DashboardPanel extends JPanel implements HalamanSegar {
     }
 
     /** Isi halaman yang mengikuti lebar jendela, sehingga hanya gulir vertikal yang dipakai. */
-    private static class IsiGulir extends JPanel implements Scrollable {
-        @Override public Dimension getPreferredScrollableViewportSize() { return getPreferredSize(); }
-        @Override public int getScrollableUnitIncrement(Rectangle area, int orientation, int direction) { return 18; }
-        @Override public int getScrollableBlockIncrement(Rectangle area, int orientation, int direction) { return area.height; }
-        @Override public boolean getScrollableTracksViewportWidth() { return true; }
-        @Override public boolean getScrollableTracksViewportHeight() { return false; }
-    }
 }

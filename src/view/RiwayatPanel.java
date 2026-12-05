@@ -16,6 +16,7 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
+import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 import javax.swing.RowFilter;
@@ -30,9 +31,9 @@ import service.ExportService;
 
 /**
  *
-- @author Ilyas
+ * @author Ilyas
+ */
 
-*/
 /** Riwayat analisis. Sorotan halaman ini: tombol Export untuk laporan. */
 public class RiwayatPanel extends JPanel implements HalamanSegar {
     private final AnalisisService analisisService;
@@ -52,7 +53,16 @@ public class RiwayatPanel extends JPanel implements HalamanSegar {
             return false;
         }
     };
-    private final JTable tabel = new JTable(modelTabel);
+    private final JTable tabel = new JTable(modelTabel) {
+        /** Tabel mengikuti lebar jendela; baru menggulir ke samping bila lebih sempit dari lebar minimum kolom. */
+        @Override
+        public boolean getScrollableTracksViewportWidth() {
+            if (!(getParent() instanceof javax.swing.JViewport)) return super.getScrollableTracksViewportWidth();
+            int minim = 0;
+            for (int i = 0; i < getColumnCount(); i++) minim += getColumnModel().getColumn(i).getMinWidth();
+            return getParent().getWidth() >= minim;
+        }
+    };
     private final TableRowSorter<DefaultTableModel> penyaring = new TableRowSorter<>(modelTabel);
     private final CardLayout kartuIsi = new CardLayout();
     private final JPanel areaIsi = new JPanel(kartuIsi);
@@ -68,9 +78,11 @@ public class RiwayatPanel extends JPanel implements HalamanSegar {
     }
 
     private void susunTampilan() {
-        setLayout(new BorderLayout(0, 14));
+        setLayout(new BorderLayout());
         setBackground(Tema.LATAR);
-        setBorder(BorderFactory.createEmptyBorder(24, 28, 24, 28));
+        HalamanGulir isi = new HalamanGulir(760);
+        isi.setLayout(new BorderLayout(0, 16));
+        isi.setBorder(BorderFactory.createEmptyBorder(24, 28, 24, 28));
 
         // Kepala: judul di kiri, tombol Export menonjol di kanan
         JPanel kepala = new JPanel(new BorderLayout());
@@ -92,7 +104,7 @@ public class RiwayatPanel extends JPanel implements HalamanSegar {
         kanan.add(pesan, BorderLayout.SOUTH);
         pesan.setHorizontalAlignment(JLabel.RIGHT);
         kepala.add(kanan, BorderLayout.EAST);
-        add(kepala, BorderLayout.NORTH);
+        isi.add(kepala, BorderLayout.NORTH);
 
         // Isi: baris alat + tabel
         KartuPanel kartu = new KartuPanel(new BorderLayout(0, 10));
@@ -106,8 +118,7 @@ public class RiwayatPanel extends JPanel implements HalamanSegar {
         kiriAlat.setOpaque(false);
         kiriAlat.add(txtCari, BorderLayout.CENTER);
         kiriAlat.add(lblJumlah, BorderLayout.EAST);
-        kiriAlat.setPreferredSize(new java.awt.Dimension(420, 38));
-        alat.add(kiriAlat, BorderLayout.WEST);
+        alat.add(kiriAlat, BorderLayout.CENTER);
         JPanel kananAlat = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         kananAlat.setOpaque(false);
         kananAlat.add(btnHapus);
@@ -118,14 +129,24 @@ public class RiwayatPanel extends JPanel implements HalamanSegar {
         Tema.gayaTabel(tabel);
         tabel.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tabel.setRowSorter(penyaring);
-        tabel.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
-        int[] lebar = {80, 170, 190, 80, 80, 90, 260, 280, 420};
+        tabel.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
+        int[] lebar = {92, 150, 180, 86, 80, 72, 220, 260, 380};
+        int[] minim = {86, 140, 120, 82, 76, 66, 100, 110, 160};
         for (int i = 0; i < lebar.length; i++) {
             tabel.getColumnModel().getColumn(i).setPreferredWidth(lebar[i]);
+            tabel.getColumnModel().getColumn(i).setMinWidth(minim[i]);
         }
+        // Teks panjang membungkus ke baris berikutnya, jadi terbaca penuh tanpa geser ke samping
+        Tema.bungkusKolom(tabel, 2, 8);
+        // Jadwal siram dan pemupukan tetap ada di data (dan ikut pencarian serta export),
+        // tetapi ditampilkan di panel detail agar tabel tidak berdesakan di layar kecil.
+        tabel.removeColumn(tabel.getColumnModel().getColumn(7));
+        tabel.removeColumn(tabel.getColumnModel().getColumn(6));
         JScrollPane gulir = new JScrollPane(tabel);
         gulir.setBorder(BorderFactory.createLineBorder(Tema.GARIS));
         gulir.getViewport().setBackground(Color.WHITE);
+        gulir.setPreferredSize(new java.awt.Dimension(0, 38 + 8 * 36));
+        Tema.gayaGulir(gulir);
 
         lblKosong.setFont(Tema.font(Font.PLAIN, 14));
         lblKosong.setForeground(Tema.TEKS_REDUP);
@@ -133,9 +154,67 @@ public class RiwayatPanel extends JPanel implements HalamanSegar {
         areaIsi.add(gulir, "tabel");
         areaIsi.add(lblKosong, "kosong");
         kartu.add(areaIsi, BorderLayout.CENTER);
-        add(kartu, BorderLayout.CENTER);
+        kartu.add(buatPanelDetail(), BorderLayout.SOUTH);
+        isi.add(kartu, BorderLayout.CENTER);
+        add(HalamanGulir.bungkus(isi), BorderLayout.CENTER);
 
         btnHapus.setEnabled(false);
+        tabel.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) tampilkanDetail();
+        });
+        tampilkanDetail();
+    }
+
+    // ------------------------------------------------------------------ detail baris terpilih
+
+    private final JTextArea isiJadwal = teksDetail();
+    private final JTextArea isiPupuk = teksDetail();
+
+    private static JTextArea teksDetail() {
+        JTextArea t = new JTextArea(2, 20);
+        t.setEditable(false);
+        t.setOpaque(false);
+        t.setLineWrap(true);
+        t.setWrapStyleWord(true);
+        t.setFont(Tema.font(Font.PLAIN, 13));
+        t.setForeground(Tema.TEKS);
+        t.setBorder(BorderFactory.createEmptyBorder());
+        return t;
+    }
+
+    private JPanel buatPanelDetail() {
+        JPanel p = new JPanel(new java.awt.GridLayout(1, 2, 24, 0));
+        p.setOpaque(false);
+        p.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(1, 0, 0, 0, Tema.GARIS),
+                BorderFactory.createEmptyBorder(14, 2, 0, 2)));
+        p.add(blokDetail("Jadwal siram", isiJadwal));
+        p.add(blokDetail("Pemupukan", isiPupuk));
+        return p;
+    }
+
+    private JPanel blokDetail(String judul, JTextArea isi) {
+        JPanel b = new JPanel(new BorderLayout(0, 4));
+        b.setOpaque(false);
+        b.add(Tema.labelField(judul), BorderLayout.NORTH);
+        b.add(isi, BorderLayout.CENTER);
+        return b;
+    }
+
+    private void tampilkanDetail() {
+        int baris = tabel.getSelectedRow();
+        if (baris < 0) {
+            isiJadwal.setText("Pilih satu baris untuk melihat jadwal siram.");
+            isiPupuk.setText("Pilih satu baris untuk melihat jadwal pemupukan.");
+            isiJadwal.setForeground(Tema.TEKS_REDUP);
+            isiPupuk.setForeground(Tema.TEKS_REDUP);
+            return;
+        }
+        int m = tabel.convertRowIndexToModel(baris);
+        isiJadwal.setText(String.valueOf(modelTabel.getValueAt(m, 6)));
+        isiPupuk.setText(String.valueOf(modelTabel.getValueAt(m, 7)));
+        isiJadwal.setForeground(Tema.TEKS);
+        isiPupuk.setForeground(Tema.TEKS);
     }
 
     private void pasangAksi() {

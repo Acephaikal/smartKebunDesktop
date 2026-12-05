@@ -31,7 +31,7 @@ import service.PanenService;
 
 /**
  *
-- @author Ilyas
+ * @author Ilyas
  */
 
 /** Jendela utama: sidebar navigasi, halaman, dan indikator koneksi database. */
@@ -64,8 +64,9 @@ public class MainFrame extends JFrame {
 
         setTitle("SmartKebun");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(1280, 800);
-        setMinimumSize(new Dimension(1120, 700));
+        java.awt.Dimension layar = java.awt.Toolkit.getDefaultToolkit().getScreenSize();
+        setSize(Math.min(1280, layar.width - 60), Math.min(800, layar.height - 100));
+        setMinimumSize(new Dimension(960, 520));
         setLocationRelativeTo(null);
         getContentPane().setBackground(Tema.LATAR);
         setLayout(new BorderLayout());
@@ -125,6 +126,7 @@ public class MainFrame extends JFrame {
         status.setLayout(new BoxLayout(status, BoxLayout.X_AXIS));
         status.setAlignmentX(LEFT_ALIGNMENT);
         status.setBorder(BorderFactory.createEmptyBorder(0, 6, 0, 0));
+        status.setMaximumSize(new Dimension(Integer.MAX_VALUE, 24)); // tetap menempel di dasar sidebar
         lblStatus.setFont(Tema.font(Font.PLAIN, 12));
         lblStatus.setForeground(new Color(0xD3E6D9));
         status.add(titikStatus);

@@ -11,7 +11,6 @@ import javax.swing.JTextField;
  * @author Ilyas
  */
 
-
 /** Kolom teks yang menampilkan petunjuk redup selama masih kosong. */
 public class FieldPetunjuk extends JTextField {
     private final String petunjuk;

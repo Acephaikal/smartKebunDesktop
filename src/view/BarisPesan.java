@@ -4,7 +4,6 @@ import java.awt.Font;
 import javax.swing.JLabel;
 import javax.swing.Timer;
 
-
 /**
  *
  * @author Ilyas
