@@ -1,0 +1,15 @@
+@startuml
+skinparam classAttributeIconSize 0
+hide empty members
+
+class PanenService
+class KatalogTanaman
+class ItemKatalog
+class HasilPanen
+abstract class Tanaman
+
+PanenService --> KatalogTanaman
+KatalogTanaman o-- "8" ItemKatalog
+PanenService ..> Tanaman : hitung dari
+PanenService ..> HasilPanen : create
+@enduml

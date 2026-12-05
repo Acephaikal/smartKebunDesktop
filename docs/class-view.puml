@@ -1,0 +1,34 @@
+@startuml
+hide empty members
+interface HalamanSegar { +muatUlang() }
+class MainFrame
+class DashboardPanel
+class ManajemenPanel
+class RiwayatPanel
+class Tugas { +{static} jalankan(Callable, Consumer, Consumer) }
+class KebunManager
+class AnalisisService
+class CuacaService
+class PanenService
+class KatalogTanaman
+class ExportService
+
+HalamanSegar <|.. DashboardPanel
+HalamanSegar <|.. ManajemenPanel
+HalamanSegar <|.. RiwayatPanel
+MainFrame *-- DashboardPanel
+MainFrame *-- ManajemenPanel
+MainFrame *-- RiwayatPanel
+DashboardPanel --> KebunManager
+DashboardPanel --> CuacaService
+DashboardPanel --> PanenService
+ManajemenPanel --> KebunManager
+ManajemenPanel --> AnalisisService
+ManajemenPanel --> KatalogTanaman
+ManajemenPanel --> PanenService
+RiwayatPanel --> AnalisisService
+RiwayatPanel --> ExportService
+DashboardPanel ..> Tugas
+ManajemenPanel ..> Tugas
+RiwayatPanel ..> Tugas
+@enduml
