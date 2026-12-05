@@ -7,7 +7,7 @@ import java.awt.RenderingHints;
 import javax.swing.JTextField;
 
 
-
+/** Kolom teks yang menampilkan petunjuk redup selama masih kosong. */
 public class FieldPetunjuk extends JTextField {
     private final String petunjuk;
 

@@ -42,6 +42,10 @@ import service.KatalogTanaman;
 import service.KebunManager;
 import service.PanenService;
 
+/**
+ *
+ * @author Ilyas
+ */
 
 public class ManajemenPanel extends JPanel implements HalamanSegar {
     private static final String PILIH_KATALOG = "Pilih dari katalog (opsional)";
@@ -78,7 +82,16 @@ public class ManajemenPanel extends JPanel implements HalamanSegar {
             return false;
         }
     };
-    private final JTable tabel = new JTable(modelTabel);
+    private final JTable tabel = new JTable(modelTabel) {
+        /** Mengikuti lebar jendela; menggulir ke samping hanya bila lebih sempit dari lebar minimum kolom. */
+        @Override
+        public boolean getScrollableTracksViewportWidth() {
+            if (!(getParent() instanceof javax.swing.JViewport)) return super.getScrollableTracksViewportWidth();
+            int minim = 0;
+            for (int i = 0; i < getColumnCount(); i++) minim += getColumnModel().getColumn(i).getMinWidth();
+            return getParent().getWidth() >= minim;
+        }
+    };
     private final JTextArea txtHasil = new JTextArea(5, 40);
 
     private List<Tanaman> daftar = new ArrayList<>();
@@ -104,9 +117,13 @@ public class ManajemenPanel extends JPanel implements HalamanSegar {
 
 
     private void susunTampilan() {
-        setLayout(new BorderLayout(0, 12));
+        setLayout(new BorderLayout());
         setBackground(Tema.LATAR);
-        setBorder(BorderFactory.createEmptyBorder(20, 28, 20, 28));
+
+        // Isi menggulir bila jendela pendek, dan memanjang memenuhi layar bila jendela tinggi.
+        HalamanGulir isi = new HalamanGulir(760);
+        isi.setLayout(new BorderLayout(0, 16));
+        isi.setBorder(BorderFactory.createEmptyBorder(24, 28, 24, 28));
 
         JPanel atas = new JPanel();
         atas.setOpaque(false);
@@ -114,10 +131,10 @@ public class ManajemenPanel extends JPanel implements HalamanSegar {
         atas.add(buatKepala());
         atas.add(Box.createVerticalStrut(12));
         atas.add(buatKartuForm());
-        add(atas, BorderLayout.NORTH);
-
-        add(buatKartuTabel(), BorderLayout.CENTER);
-        add(buatKartuHasil(), BorderLayout.SOUTH);
+        isi.add(atas, BorderLayout.NORTH);
+        isi.add(buatKartuTabel(), BorderLayout.CENTER);
+        isi.add(buatKartuHasil(), BorderLayout.SOUTH);
+        add(HalamanGulir.bungkus(isi), BorderLayout.CENTER);
     }
 
     private JPanel buatKepala() {
@@ -134,8 +151,8 @@ public class ManajemenPanel extends JPanel implements HalamanSegar {
     }
 
     private KartuPanel buatKartuForm() {
-        KartuPanel kartu = new KartuPanel(new GridBagLayout());
-        kartu.setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
+        KartuPanel kartu = new KartuPanel(new BorderLayout());
+        kartu.setBorder(BorderFactory.createEmptyBorder(18, 20, 16, 20));
         kartu.setAlignmentX(LEFT_ALIGNMENT);
 
         for (JTextField f : new JTextField[]{txtNama, txtLuas, txtKelembapan, txtSuhu}) {
@@ -158,14 +175,22 @@ public class ManajemenPanel extends JPanel implements HalamanSegar {
         txtKelembapan.setToolTipText("0 sampai 100 persen");
         txtSuhu.setToolTipText("Dalam derajat Celsius");
 
-        tambahField(kartu, "Katalog tanaman", cmbKatalog, 0, 1.4, 210);
-        tambahField(kartu, "Nama tanaman", txtNama, 1, 1.2, 160);
-        tambahField(kartu, "Jenis", cmbJenis, 2, 1.0, 140);
-        tambahField(kartu, "Tanggal tanam", spnTanam, 3, 1.0, 130);
-        tambahField(kartu, "Luas (m²)", txtLuas, 4, 0.5, 80);
-        tambahField(kartu, "Kelembapan (%)", txtKelembapan, 5, 0.6, 110);
-        tambahField(kartu, "Suhu (°C)", txtSuhu, 6, 0.5, 80);
+        // Baris 1: yang butuh ruang (nama, katalog) melebar mengikuti jendela
+        JPanel baris1 = new JPanel(new GridBagLayout());
+        baris1.setOpaque(false);
+        tambahField(baris1, "Katalog tanaman", cmbKatalog, 0, 1.5, 220);
+        tambahField(baris1, "Nama tanaman", txtNama, 1, 1.5, 190);
+        tambahField(baris1, "Jenis", cmbJenis, 2, 0.5, 170);
+        tambahField(baris1, "Tanggal tanam", spnTanam, 3, 0.5, 150);
 
+        // Baris 2: isian angka berukuran tetap
+        JPanel baris2 = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        baris2.setOpaque(false);
+        baris2.add(kolomTetap("Luas (m²)", txtLuas, 150, 0));
+        baris2.add(kolomTetap("Kelembapan (%)", txtKelembapan, 150, 14));
+        baris2.add(kolomTetap("Suhu (°C)", txtSuhu, 150, 14));
+
+        // Baris 3: petunjuk di kiri, tombol di kanan
         JPanel bawah = new JPanel(new BorderLayout(12, 0));
         bawah.setOpaque(false);
         bawah.add(lblInfoKatalog, BorderLayout.CENTER);
@@ -176,19 +201,22 @@ public class ManajemenPanel extends JPanel implements HalamanSegar {
         tombol.add(btnTambah);
         bawah.add(tombol, BorderLayout.EAST);
 
-        GridBagConstraints c = new GridBagConstraints();
-        c.gridy = 2;
-        c.gridx = 0;
-        c.gridwidth = 7;
-        c.weightx = 1;
-        c.fill = GridBagConstraints.HORIZONTAL;
-        c.insets = new Insets(12, 0, 0, 0);
-        kartu.add(bawah, c);
+        JPanel isi = new JPanel();
+        isi.setOpaque(false);
+        isi.setLayout(new BoxLayout(isi, BoxLayout.Y_AXIS));
+        for (JPanel p : new JPanel[]{baris1, baris2, bawah}) p.setAlignmentX(LEFT_ALIGNMENT);
+        isi.add(baris1);
+        isi.add(Box.createVerticalStrut(14));
+        isi.add(baris2);
+        isi.add(Box.createVerticalStrut(14));
+        isi.add(bawah);
+        kartu.add(isi, BorderLayout.CENTER);
         return kartu;
     }
 
     private void tambahField(JPanel panel, String label, JComponent isi, int kolom, double bobot, int lebar) {
-        isi.setPreferredSize(new Dimension(lebar, 38));
+        isi.setPreferredSize(new Dimension(lebar, 40));
+        isi.setMinimumSize(new Dimension((int) (lebar * 0.88), 40));
         GridBagConstraints c = new GridBagConstraints();
         c.gridx = kolom;
         c.weightx = bobot;
@@ -196,11 +224,21 @@ public class ManajemenPanel extends JPanel implements HalamanSegar {
         c.anchor = GridBagConstraints.WEST;
 
         c.gridy = 0;
-        c.insets = new Insets(0, kolom == 0 ? 0 : 10, 4, 0);
+        c.insets = new Insets(0, kolom == 0 ? 0 : 14, 5, 0);
         panel.add(Tema.labelField(label), c);
         c.gridy = 1;
-        c.insets = new Insets(0, kolom == 0 ? 0 : 10, 0, 0);
+        c.insets = new Insets(0, kolom == 0 ? 0 : 14, 0, 0);
         panel.add(isi, c);
+    }
+
+    private JPanel kolomTetap(String label, JComponent isi, int lebar, int jarakKiri) {
+        isi.setPreferredSize(new Dimension(lebar, 40));
+        JPanel p = new JPanel(new BorderLayout(0, 5));
+        p.setOpaque(false);
+        p.setBorder(BorderFactory.createEmptyBorder(0, jarakKiri, 0, 0));
+        p.add(Tema.labelField(label), BorderLayout.NORTH);
+        p.add(isi, BorderLayout.CENTER);
+        return p;
     }
 
     private KartuPanel buatKartuTabel() {
@@ -226,9 +264,11 @@ public class ManajemenPanel extends JPanel implements HalamanSegar {
         Tema.gayaTabel(tabel);
         tabel.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         tabel.getColumnModel().getColumn(KOLOM_STATUS).setCellRenderer(new BadgeRenderer());
-        int[] lebar = {90, 150, 80, 80, 120, 140, 95, 80, 75};
+        int[] lebar = {90, 200, 80, 90, 120, 140, 100, 80, 80};
+        int[] minim = {82, 96, 58, 76, 100, 116, 84, 70, 74};
         for (int i = 0; i < lebar.length; i++) {
             tabel.getColumnModel().getColumn(i).setPreferredWidth(lebar[i]);
+            tabel.getColumnModel().getColumn(i).setMinWidth(minim[i]);
         }
 
         int tinggiDuaBaris = tabel.getRowHeight() * 2 + 46;
@@ -236,8 +276,8 @@ public class ManajemenPanel extends JPanel implements HalamanSegar {
         JScrollPane gulir = new JScrollPane(tabel);
         gulir.setBorder(BorderFactory.createLineBorder(Tema.GARIS));
         gulir.getViewport().setBackground(Color.WHITE);
-        gulir.setPreferredSize(new Dimension(0, tinggiDuaBaris));
-        gulir.setMinimumSize(new Dimension(0, tinggiDuaBaris));
+        gulir.setPreferredSize(new Dimension(0, 38 + 6 * 36)); // minimal 6 baris terlihat
+        Tema.gayaGulir(gulir);
         kartu.add(gulir, BorderLayout.CENTER);
         return kartu;
     }
@@ -254,7 +294,8 @@ public class ManajemenPanel extends JPanel implements HalamanSegar {
         txtHasil.setText(TEKS_PETUNJUK);
         JScrollPane gulir = new JScrollPane(txtHasil);
         gulir.setBorder(BorderFactory.createLineBorder(Tema.GARIS));
-        gulir.setPreferredSize(new Dimension(0, 132));
+        gulir.setPreferredSize(new Dimension(0, 130));
+        Tema.gayaGulir(gulir);
         kartu.add(gulir, BorderLayout.CENTER);
         return kartu;
     }

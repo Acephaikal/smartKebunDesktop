@@ -201,7 +201,8 @@ public final class Tema {
             setFont(font(Font.PLAIN, 13));
             setForeground(TEKS);
             setBackground(warnaBaris(row, isSelected));
-            setBorder(BorderFactory.createEmptyBorder(0, 12, 0, 12));
+            setVerticalAlignment(SwingConstants.TOP);
+            setBorder(BorderFactory.createEmptyBorder(9, 12, 9, 12));
             setToolTipText(value == null ? null : value.toString());
             return this;
         }
@@ -219,6 +220,133 @@ public final class Tema {
             setBorder(BorderFactory.createCompoundBorder(
                     BorderFactory.createMatteBorder(0, 0, 1, 0, GARIS),
                     BorderFactory.createEmptyBorder(0, 12, 0, 12)));
+            return this;
+        }
+    }
+
+    // ------------------------------------------------------------------ gulir dan tabel responsif
+
+    /** Scrollbar tipis dan datar, selaras dengan tema (pengganti scrollbar bawaan yang tebal). */
+    public static void gayaGulir(javax.swing.JScrollPane sp) {
+        for (javax.swing.JScrollBar sb : new javax.swing.JScrollBar[]{sp.getVerticalScrollBar(), sp.getHorizontalScrollBar()}) {
+            sb.setUI(new GulirTipis());
+            sb.setOpaque(false);
+        }
+    }
+
+    private static class GulirTipis extends javax.swing.plaf.basic.BasicScrollBarUI {
+        @Override
+        protected void configureScrollBarColors() {
+            thumbColor = new Color(0xB7C6BA);
+            trackColor = new Color(0, 0, 0, 0);
+        }
+
+        private JButton tombolNol() {
+            JButton b = new JButton();
+            b.setPreferredSize(new java.awt.Dimension(0, 0));
+            b.setMinimumSize(new java.awt.Dimension(0, 0));
+            b.setMaximumSize(new java.awt.Dimension(0, 0));
+            return b;
+        }
+
+        @Override protected JButton createDecreaseButton(int orientation) { return tombolNol(); }
+        @Override protected JButton createIncreaseButton(int orientation) { return tombolNol(); }
+
+        @Override
+        public java.awt.Dimension getPreferredSize(JComponent c) {
+            return new java.awt.Dimension(12, 12);
+        }
+
+        @Override
+        protected void paintTrack(Graphics g, JComponent c, java.awt.Rectangle r) { }
+
+        @Override
+        protected void paintThumb(Graphics g, JComponent c, java.awt.Rectangle r) {
+            if (r.isEmpty() || !scrollbar.isEnabled()) return;
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(isDragging || isThumbRollover() ? new Color(0x8FA595) : thumbColor);
+            g2.fillRoundRect(r.x + 2, r.y + 2, r.width - 4, r.height - 4, 8, 8);
+            g2.dispose();
+        }
+    }
+
+    /**
+     * Membuat kolom teks panjang membungkus ke baris berikutnya (tinggi baris menyesuaikan),
+     * sehingga isinya terbaca penuh tanpa harus menggeser tabel ke samping.
+     */
+    public static void bungkusKolom(JTable t, int... kolomModel) {
+        RendererBungkus r = new RendererBungkus();
+        for (int i = 0; i < t.getColumnModel().getColumnCount(); i++) {
+            int mi = t.getColumnModel().getColumn(i).getModelIndex();
+            for (int k : kolomModel) {
+                if (k == mi) t.getColumnModel().getColumn(i).setCellRenderer(r);
+            }
+        }
+        Runnable sesuaikan = () -> sesuaikanTinggiBaris(t, kolomModel);
+        t.addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override public void componentResized(java.awt.event.ComponentEvent e) {
+                javax.swing.SwingUtilities.invokeLater(sesuaikan);
+            }
+        });
+        t.getModel().addTableModelListener(e -> javax.swing.SwingUtilities.invokeLater(sesuaikan));
+        if (t.getRowSorter() != null) {
+            t.getRowSorter().addRowSorterListener(e -> javax.swing.SwingUtilities.invokeLater(sesuaikan));
+        }
+        t.getColumnModel().addColumnModelListener(new javax.swing.event.TableColumnModelListener() {
+            @Override public void columnMarginChanged(javax.swing.event.ChangeEvent e) {
+                javax.swing.SwingUtilities.invokeLater(sesuaikan);
+            }
+            @Override public void columnAdded(javax.swing.event.TableColumnModelEvent e) { }
+            @Override public void columnRemoved(javax.swing.event.TableColumnModelEvent e) { }
+            @Override public void columnMoved(javax.swing.event.TableColumnModelEvent e) { }
+            @Override public void columnSelectionChanged(javax.swing.event.ListSelectionEvent e) { }
+        });
+    }
+
+    private static boolean sedangMenyesuaikan = false;
+
+    private static void sesuaikanTinggiBaris(JTable t, int[] kolom) {
+        if (sedangMenyesuaikan || t.getWidth() <= 0) return;
+        sedangMenyesuaikan = true;
+        try {
+            int dasar = 36;
+            int maks = 100;
+            for (int baris = 0; baris < t.getRowCount(); baris++) {
+                int tinggi = dasar;
+                for (int k = 0; k < t.getColumnCount(); k++) {
+                    int mi = t.getColumnModel().getColumn(k).getModelIndex();
+                    boolean bungkus = false;
+                    for (int m : kolom) bungkus |= (m == mi);
+                    if (!bungkus) continue;
+                    Component c = t.prepareRenderer(t.getCellRenderer(baris, k), baris, k);
+                    int lebar = t.getColumnModel().getColumn(k).getWidth();
+                    c.setSize(new java.awt.Dimension(lebar, 1));
+                    tinggi = Math.max(tinggi, c.getPreferredSize().height);
+                }
+                tinggi = Math.min(tinggi, maks);
+                if (t.getRowHeight(baris) != tinggi) t.setRowHeight(baris, tinggi);
+            }
+        } finally {
+            sedangMenyesuaikan = false;
+        }
+    }
+
+    private static class RendererBungkus extends javax.swing.JTextArea implements javax.swing.table.TableCellRenderer {
+        RendererBungkus() {
+            setLineWrap(true);
+            setWrapStyleWord(true);
+            setOpaque(true);
+            setFont(font(Font.PLAIN, 13));
+            setBorder(BorderFactory.createEmptyBorder(9, 12, 9, 12));
+        }
+
+        @Override
+        public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected,
+                                                       boolean hasFocus, int row, int column) {
+            setText(value == null ? "" : value.toString());
+            setForeground(TEKS);
+            setBackground(warnaBaris(row, isSelected));
             return this;
         }
     }

@@ -11,7 +11,7 @@ import javax.swing.JTable;
 import javax.swing.table.TableCellRenderer;
 
 
-
+/** Menampilkan status di sel tabel sebagai lencana berwarna. */
 public class BadgeRenderer extends JLabel implements TableCellRenderer {
     private Color latarBaris = Color.WHITE;
     private Color latarLencana = Tema.BIRU_MUDA;
