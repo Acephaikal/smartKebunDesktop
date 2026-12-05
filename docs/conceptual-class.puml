@@ -1,0 +1,63 @@
+@startuml
+hide methods
+skinparam classAttributeIconSize 0
+
+class Pengguna
+class Tanaman {
+  id
+  nama
+  umur (hari)
+  luas lahan (m2)
+}
+class "Tanaman Sayur" as Sayur
+class "Tanaman Buah" as Buah
+class "Kondisi Lingkungan" as Kondisi {
+  kelembapan tanah (%)
+  suhu udara (C)
+}
+class "Riwayat Analisis" as Riwayat {
+  id
+  waktu
+  kebutuhan air
+  jadwal penyiraman
+  pemupukan
+  rekomendasi
+}
+class "Perkiraan Panen" as Panen {
+  tanggal panen
+  sisa hari
+  status
+  estimasi hasil (kg)
+}
+class "Item Katalog" as Katalog {
+  nama
+  jenis
+  masa panen (hari)
+  hasil (kg/m2)
+}
+class Lokasi {
+  nama
+  wilayah
+  latitude
+  longitude
+}
+class Cuaca {
+  suhu udara
+  kelembapan udara
+  curah hujan
+  perkiraan kelembapan tanah
+  kondisi
+}
+
+Tanaman <|-- Sayur
+Tanaman <|-- Buah
+Pengguna "1" -- "*" Tanaman : mengelola
+Tanaman "1" *-- "1" Kondisi : memiliki
+Tanaman "1" -- "*" Riwayat : dianalisis menjadi
+Tanaman "1" -- "1" Panen : diperkirakan
+Katalog "0..1" -- "*" Tanaman : acuan nama dan masa panen
+Pengguna "1" -- "*" Lokasi : memilih
+Lokasi "1" -- "1" Cuaca : memiliki
+Cuaca "1" -- "*" Tanaman : diterapkan ke
+Pengguna "1" -- "*" Riwayat : melihat
+@enduml
