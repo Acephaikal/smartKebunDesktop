@@ -1,0 +1,39 @@
+@startuml
+left to right direction
+actor Pengguna
+actor "API Open-Meteo" as API <<system>>
+
+rectangle SmartKebunDesktop {
+  usecase "Lihat Dashboard" as UC1
+  usecase "Cari lokasi" as UC2
+  usecase "Lihat cuaca" as UC3
+  usecase "Terapkan cuaca ke tanaman" as UC4
+  usecase "Kelola tanaman\n(tambah, ubah, hapus)" as UC5
+  usecase "Pilih dari katalog" as UC6
+  usecase "Analisis tanaman" as UC7
+  usecase "Simpan hasil ke riwayat" as UC8
+  usecase "Lihat riwayat" as UC9
+  usecase "Cari riwayat" as UC10
+  usecase "Hapus riwayat" as UC11
+  usecase "Ekspor riwayat (CSV)" as UC12
+  usecase "Validasi input" as UC13
+}
+
+Pengguna --> UC1
+Pengguna --> UC2
+Pengguna --> UC4
+Pengguna --> UC5
+Pengguna --> UC7
+Pengguna --> UC9
+Pengguna --> UC11
+Pengguna --> UC12
+
+UC1 ..> UC3 : <<include>>
+UC2 ..> UC3 : <<include>>
+UC5 ..> UC13 : <<include>>
+UC6 ..> UC5 : <<extend>>
+UC7 ..> UC8 : <<include>>
+UC10 ..> UC9 : <<extend>>
+UC3 --> API
+UC2 --> API
+@enduml

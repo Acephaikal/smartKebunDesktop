@@ -1,0 +1,25 @@
+@startuml
+actor Pengguna
+participant ManajemenPanel
+participant Tugas
+participant AnalisisService
+participant PanenService
+participant "t : Tanaman" as T
+database MySQL
+
+Pengguna -> ManajemenPanel : pilih baris tabel
+Pengguna -> ManajemenPanel : klik "Analisis dan simpan ke riwayat"
+ManajemenPanel -> ManajemenPanel : tanamanTerpilih()
+ManajemenPanel -> Tugas : jalankan(tugas, onSukses, onError)
+Tugas -> AnalisisService : analisisDanSimpan(t)
+AnalisisService -> MySQL : SELECT id_riwayat terakhir
+AnalisisService -> T : hitungKebutuhanAir()
+AnalisisService -> T : buatJadwalPenyiraman()
+AnalisisService -> T : hitungPemupukan()
+AnalisisService -> T : analisisRekomendasi()
+AnalisisService -> MySQL : INSERT INTO riwayat_analisis
+Tugas -> AnalisisService : formatHasilAnalisis(t)
+Tugas -> PanenService : hitung(t).ringkasan()
+Tugas --> ManajemenPanel : onSukses(teks)
+ManajemenPanel -> Pengguna : tampilkan hasil dan pesan "tersimpan di Riwayat"
+@enduml

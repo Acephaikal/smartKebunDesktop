@@ -1,0 +1,14 @@
+@startuml
+skinparam classAttributeIconSize 0
+hide empty members
+
+class CuacaService
+class Lokasi
+class DataCuaca
+class ExportService
+class RiwayatAnalisis
+
+CuacaService ..> Lokasi : create
+CuacaService ..> DataCuaca : create
+ExportService ..> RiwayatAnalisis : baca
+@enduml

@@ -1,0 +1,32 @@
+@startuml
+hide circle
+skinparam linetype ortho
+
+entity tanaman {
+  * id_tanaman : varchar(20) <<PK>>
+  --
+  nama_tanaman : varchar(100)
+  jenis_tanaman : varchar(30)
+  umur_hari : int
+  luas_lahan : double
+  kelembapan_tanah : double
+  suhu_udara : double
+}
+
+entity riwayat_analisis {
+  * id_riwayat : varchar(20) <<PK>>
+  --
+  waktu_analisis : varchar(30)
+  id_tanaman : varchar(20)
+  nama_tanaman : varchar(100)
+  jenis_tanaman : varchar(30)
+  kelembapan_tanah : double
+  suhu_udara : double
+  kebutuhan_air : double
+  jadwal_penyiraman : varchar(100)
+  pemupukan : varchar(150)
+  rekomendasi : text
+}
+
+tanaman .. riwayat_analisis : "referensi logis\n(tanpa FK, salinan data)"
+@enduml
