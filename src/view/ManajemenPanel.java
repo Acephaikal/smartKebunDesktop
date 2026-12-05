@@ -107,18 +107,17 @@ public class ManajemenPanel extends JPanel implements HalamanSegar {
         keluarModeEdit();
     }
 
-    // ------------------------------------------------------------------ tampilan
 
     private void susunTampilan() {
-        setLayout(new BorderLayout(0, 14));
+        setLayout(new BorderLayout(0, 12));
         setBackground(Tema.LATAR);
-        setBorder(BorderFactory.createEmptyBorder(24, 28, 24, 28));
+        setBorder(BorderFactory.createEmptyBorder(20, 28, 20, 28));
 
         JPanel atas = new JPanel();
         atas.setOpaque(false);
         atas.setLayout(new BoxLayout(atas, BoxLayout.Y_AXIS));
         atas.add(buatKepala());
-        atas.add(Box.createVerticalStrut(14));
+        atas.add(Box.createVerticalStrut(12));
         atas.add(buatKartuForm());
         add(atas, BorderLayout.NORTH);
 
@@ -172,7 +171,6 @@ public class ManajemenPanel extends JPanel implements HalamanSegar {
         tambahField(kartu, "Kelembapan (%)", txtKelembapan, 5, 0.6, 110);
         tambahField(kartu, "Suhu (°C)", txtSuhu, 6, 0.5, 80);
 
-        // Baris bawah form: petunjuk di kiri, tombol di kanan
         JPanel bawah = new JPanel(new BorderLayout(12, 0));
         bawah.setOpaque(false);
         bawah.add(lblInfoKatalog, BorderLayout.CENTER);
@@ -211,8 +209,8 @@ public class ManajemenPanel extends JPanel implements HalamanSegar {
     }
 
     private KartuPanel buatKartuTabel() {
-        KartuPanel kartu = new KartuPanel(new BorderLayout(0, 10));
-        kartu.setBorder(BorderFactory.createEmptyBorder(16, 18, 16, 18));
+        KartuPanel kartu = new KartuPanel(new BorderLayout(0, 8));
+        kartu.setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
 
         JPanel kepala = new JPanel(new BorderLayout());
         kepala.setOpaque(false);
@@ -237,9 +235,14 @@ public class ManajemenPanel extends JPanel implements HalamanSegar {
         for (int i = 0; i < lebar.length; i++) {
             tabel.getColumnModel().getColumn(i).setPreferredWidth(lebar[i]);
         }
+
+        int tinggiDuaBaris = tabel.getRowHeight() * 2 + 46;
+        tabel.setPreferredScrollableViewportSize(new Dimension(0, tabel.getRowHeight() * 2));
         JScrollPane gulir = new JScrollPane(tabel);
         gulir.setBorder(BorderFactory.createLineBorder(Tema.GARIS));
         gulir.getViewport().setBackground(Color.WHITE);
+        gulir.setPreferredSize(new Dimension(0, tinggiDuaBaris));
+        gulir.setMinimumSize(new Dimension(0, tinggiDuaBaris));
         kartu.add(gulir, BorderLayout.CENTER);
         return kartu;
     }
@@ -256,7 +259,7 @@ public class ManajemenPanel extends JPanel implements HalamanSegar {
         txtHasil.setText(TEKS_PETUNJUK);
         JScrollPane gulir = new JScrollPane(txtHasil);
         gulir.setBorder(BorderFactory.createLineBorder(Tema.GARIS));
-        gulir.setPreferredSize(new Dimension(0, 175));
+        gulir.setPreferredSize(new Dimension(0, 132));
         kartu.add(gulir, BorderLayout.CENTER);
         return kartu;
     }
@@ -265,7 +268,6 @@ public class ManajemenPanel extends JPanel implements HalamanSegar {
             "Pilih satu tanaman di tabel, lalu klik \"Analisis dan simpan ke riwayat\"\n"
             + "untuk melihat kebutuhan air, jadwal siram, pupuk, dan perkiraan panen.";
 
-    // ------------------------------------------------------------------ aksi
 
     private void pasangAksi() {
         cmbKatalog.addActionListener(e -> {
@@ -389,7 +391,6 @@ public class ManajemenPanel extends JPanel implements HalamanSegar {
         });
     }
 
-    // ------------------------------------------------------------------ data
 
     @Override
     public void muatUlang() {
@@ -430,7 +431,6 @@ public class ManajemenPanel extends JPanel implements HalamanSegar {
         return daftar.get(baris);
     }
 
-    // ------------------------------------------------------------------ form
 
     private void masukModeEdit(Tanaman t) {
         sedangDiedit = t;
@@ -519,7 +519,6 @@ public class ManajemenPanel extends JPanel implements HalamanSegar {
         return d.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
     }
 
-    /** Isian form yang sudah divalidasi dan siap dijadikan objek Tanaman. */
     private static class DataForm {
         final String jenis;
         final String nama;
