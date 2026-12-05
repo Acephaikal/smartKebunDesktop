@@ -16,6 +16,8 @@ alt berhasil
   Tugas --> RiwayatPanel : onSukses(daftar)
   RiwayatPanel -> RiwayatPanel : isiTabel(), terapkanFilter()
   RiwayatPanel -> Pengguna : tampilkan tabel
+  Pengguna -> RiwayatPanel : pilih satu baris
+  RiwayatPanel -> Pengguna : tampilkan jadwal siram dan pemupukan di panel detail
 else gagal
   Tugas --> RiwayatPanel : onError(e)
   RiwayatPanel -> Pengguna : pesan error
