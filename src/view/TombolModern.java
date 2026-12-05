@@ -9,12 +9,7 @@ import java.awt.RenderingHints;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 
-/**
- *
-- @author Ilyas
- */
 
-/** Tombol dengan sudut membulat. Gaya menentukan warna dan tingkat penekanan. */
 public class TombolModern extends JButton {
 
     public enum Gaya { PRIMER, SEKUNDER, BAHAYA, TERANG }

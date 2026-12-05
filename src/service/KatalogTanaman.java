@@ -6,13 +6,6 @@ import java.util.List;
 import java.util.Optional;
 import model.ItemKatalog;
 
-/**
- * Katalog patokan masa panen dan hasil per m².
- *
- * CATATAN: angka di bawah adalah PERKIRAAN AWAL untuk keperluan prototipe.
- * Sebelum masuk laporan, cocokkan dengan sumber yang bisa dikutip
- * (mis. Kementan, BPTP, Balai Penelitian Tanaman Sayuran) lalu cantumkan di daftar pustaka.
- */
 public class KatalogTanaman {
     private static final List<ItemKatalog> DAFTAR = buatDaftar();
 
@@ -33,7 +26,6 @@ public class KatalogTanaman {
         return DAFTAR;
     }
 
-    /** Mencari berdasarkan nama (tanpa memperhatikan huruf besar/kecil). */
     public Optional<ItemKatalog> cari(String nama) {
         if (nama == null) return Optional.empty();
         String kunci = nama.trim();

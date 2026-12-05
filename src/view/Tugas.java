@@ -5,15 +5,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
 import javax.swing.SwingWorker;
 
-/**
- *
-- @author Ilyas
- */
 
-/**
- * Menjalankan pekerjaan lambat (database, jaringan) di thread latar
- * lalu mengembalikan hasilnya ke thread tampilan, supaya jendela tidak membeku.
- */
 public final class Tugas {
     private Tugas() { }
 

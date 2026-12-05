@@ -1,6 +1,5 @@
 package model;
 
-/** Hasil pencarian lokasi (kota/kabupaten) beserta koordinatnya. */
 public class Lokasi {
     private final String nama;
     private final String wilayah;

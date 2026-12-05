@@ -4,12 +4,7 @@ import java.awt.Component;
 import java.sql.SQLException;
 import javax.swing.JOptionPane;
 
-/**
- *
-- @author Ilyas
- */
 
-/** Dialog konfirmasi dan penerjemah pesan error menjadi bahasa yang mudah dipahami. */
 public final class Pesan {
     private Pesan() { }
 
@@ -26,7 +21,6 @@ public final class Pesan {
         return (m == null || m.isBlank()) ? "Terjadi kesalahan yang tidak diketahui." : m;
     }
 
-    /** Konfirmasi dengan tombol aksi bernama jelas; pilihan bawaan adalah Batal. */
     public static boolean konfirmasi(Component induk, String judul, String isi, String labelAksi) {
         Object[] pilihan = {labelAksi, "Batal"};
         int hasil = JOptionPane.showOptionDialog(induk, isi, judul, JOptionPane.DEFAULT_OPTION,

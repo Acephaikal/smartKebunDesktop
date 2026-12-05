@@ -1,8 +1,8 @@
 package model;
 
 public class KondisiLingkungan {
-    private double kelembapanTanah; // Persentase (0 - 100%)
-    private double suhuUdara;       // Derajat Celcius (°C)
+    private double kelembapanTanah;
+    private double suhuUdara;
 
     public KondisiLingkungan(double kelembapanTanah, double suhuUdara) {
         setKelembapanTanah(kelembapanTanah);

@@ -9,7 +9,6 @@ import javax.swing.Timer;
  * @author Ilyas
  */
 
-/** Pesan satu baris yang hilang sendiri; menggantikan dialog untuk pemberitahuan ringan. */
 public class BarisPesan extends JLabel {
     private final Timer pewaktu;
 

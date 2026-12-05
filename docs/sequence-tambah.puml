@@ -1,0 +1,25 @@
+@startuml
+actor Pengguna
+participant ManajemenPanel
+participant Tugas
+participant KebunManager
+participant "t : Tanaman" as T
+database MySQL
+
+Pengguna -> ManajemenPanel : isi form, klik "Tambah tanaman"
+ManajemenPanel -> ManajemenPanel : bacaForm()
+alt input tidak valid
+  ManajemenPanel -> Pengguna : pesan.peringatan(...)
+else input valid
+  ManajemenPanel -> Tugas : jalankan(tugas, onSukses, onError)
+  Tugas -> KebunManager : generateIdTanaman()
+  KebunManager -> MySQL : SELECT id_tanaman terakhir
+  KebunManager --> Tugas : "TNM-00x"
+  Tugas -> T ** : new TanamanSayur/TanamanBuah(...)
+  Tugas -> KebunManager : tambahTanaman(t)
+  KebunManager -> MySQL : INSERT INTO tanaman
+  Tugas --> ManajemenPanel : onSukses(id)
+  ManajemenPanel -> Pengguna : pesan.sukses("... berhasil ditambahkan")
+  ManajemenPanel -> ManajemenPanel : keluarModeEdit(), muatUlang()
+end
+@enduml

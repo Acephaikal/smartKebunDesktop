@@ -6,11 +6,9 @@ import model.ItemKatalog;
 import model.Tanaman;
 import model.TanamanSayur;
 
-/** Menghitung estimasi tanggal panen dan hasil panen (kg) tanpa perlu sensor IoT. */
 public class PanenService {
     private static final int HARI_SEGERA_PANEN = 7;
 
-    // Nilai cadangan bila nama tanaman tidak ada di katalog (asumsi, bukan data sumber).
     private static final int MASA_SAYUR_DEFAULT = 35;
     private static final int MASA_BUAH_DEFAULT = 90;
     private static final double HASIL_SAYUR_DEFAULT = 1.5;

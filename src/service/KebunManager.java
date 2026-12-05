@@ -22,7 +22,7 @@ public class KebunManager {
              ResultSet rs = stmt.executeQuery()) {
 
             if (rs.next()) {
-                String lastId = rs.getString("id_tanaman"); // Contoh: TNM-004
+                String lastId = rs.getString("id_tanaman");
                 nomorDb = Integer.parseInt(lastId.substring(4));
             }
         } catch (SQLException | NumberFormatException e) {
@@ -33,8 +33,8 @@ public class KebunManager {
         return String.format("TNM-%03d", nomorTerakhir);
     }
 
-    public void tambahTanaman(Tanaman tanaman) {
-        if (tanaman == null) {
+    public void tambahTanaman(Tanaman t) {
+        if (t == null) {
             throw new IllegalArgumentException("Objek tanaman tidak boleh null.");
         }
 
@@ -44,18 +44,18 @@ public class KebunManager {
         try (Connection conn = KoneksiDB.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
-            stmt.setString(1, tanaman.getIdTanaman());
-            stmt.setString(2, tanaman.getNamaTanaman());
-            stmt.setString(3, tanaman.getJenisTanaman());
-            stmt.setInt(4, tanaman.getUmurHari());
-            stmt.setDouble(5, tanaman.getLuasLahan());
-            stmt.setDouble(6, tanaman.getLingkungan().getKelembapanTanah());
-            stmt.setDouble(7, tanaman.getLingkungan().getSuhuUdara());
+            stmt.setString(1, t.getIdTanaman());
+            stmt.setString(2, t.getNamaTanaman());
+            stmt.setString(3, t.getJenisTanaman());
+            stmt.setInt(4, t.getUmurHari());
+            stmt.setDouble(5, t.getLuasLahan());
+            stmt.setDouble(6, t.getLingkungan().getKelembapanTanah());
+            stmt.setDouble(7, t.getLingkungan().getSuhuUdara());
             stmt.executeUpdate();
 
-            if (tanaman.getIdTanaman().startsWith("TNM-")) {
+            if (t.getIdTanaman().startsWith("TNM-")) {
                 try {
-                    int nomorInput = Integer.parseInt(tanaman.getIdTanaman().substring(4));
+                    int nomorInput = Integer.parseInt(t.getIdTanaman().substring(4));
                     nomorTerakhir = Math.max(nomorTerakhir, nomorInput);
                 } catch (NumberFormatException ignored) {
                 }
@@ -73,7 +73,6 @@ public class KebunManager {
             return false;
         }
 
-        // Validasi melalui setter model (Encapsulation) sebelum update ke DB
         target.setNamaTanaman(namaBaru);
         target.setUmurHari(umurBaru);
         target.setLuasLahan(luasBaru);
@@ -104,7 +103,6 @@ public class KebunManager {
             return false;
         }
 
-        // Validasi nilai kelembapan & suhu
         target.getLingkungan().setKelembapanTanah(kelembapanBaru);
         target.getLingkungan().setSuhuUdara(suhuBaru);
 
@@ -121,6 +119,15 @@ public class KebunManager {
         } catch (SQLException e) {
             throw new RuntimeException("Gagal memperbarui kondisi lingkungan: " + e.getMessage(), e);
         }
+    }
+
+    public boolean hapusTanaman(int index) {
+        List<Tanaman> daftar = getSemuaTanaman();
+        if (index < 0 || index >= daftar.size()) {
+            return false;
+        }
+        String idTarget = daftar.get(index).getIdTanaman();
+        return hapusTanaman(idTarget);
     }
 
     public boolean hapusTanaman(String idTanaman) {
@@ -170,7 +177,6 @@ public class KebunManager {
         return daftarTanaman;
     }
 
-    // Rekonstruksi objek polimorfik (TanamanSayur / TanamanBuah) dari baris database
     private Tanaman mapResultSetToTanaman(ResultSet rs) throws SQLException {
         String id = rs.getString("id_tanaman");
         String nama = rs.getString("nama_tanaman");
@@ -187,8 +193,6 @@ public class KebunManager {
             return new TanamanBuah(id, nama, umur, luas, env);
         }
     }
-
-    // --- Method Ringkasan untuk Halaman Dashboard ---
 
     public int getJumlahTanaman() {
         return getSemuaTanaman().size();

@@ -27,12 +27,7 @@ import javax.swing.SwingConstants;
 import javax.swing.border.Border;
 import javax.swing.table.DefaultTableCellRenderer;
 
-/**
- *
-- @author Ilyas
- */
 
-/** Pusat warna, font, dan gaya komponen agar tampilan konsisten di semua halaman. */
 public final class Tema {
     private Tema() { }
 
@@ -71,12 +66,10 @@ public final class Tema {
         return INDONESIA;
     }
 
-    /** Format angka gaya Indonesia, contoh: 12,5. */
     public static String angka(double nilai, int desimal) {
         return String.format(INDONESIA, "%." + desimal + "f", nilai);
     }
 
-    /** Angka tanpa nol di belakang koma, contoh: 2,5 atau 10. */
     public static String angkaRingkas(double nilai) {
         BigDecimal bd = BigDecimal.valueOf(nilai).stripTrailingZeros();
         return bd.toPlainString().replace('.', ',');
@@ -115,7 +108,6 @@ public final class Tema {
         c.setForeground(TEKS);
         c.setBackground(Color.WHITE);
         c.setBorder(borderInput(GARIS));
-        // Garis hijau saat kolom dipilih, agar jelas mana yang sedang diisi.
         c.addFocusListener(new FocusAdapter() {
             @Override public void focusGained(FocusEvent e) { c.setBorder(borderInput(HIJAU)); }
             @Override public void focusLost(FocusEvent e) { c.setBorder(borderInput(GARIS)); }
@@ -127,7 +119,6 @@ public final class Tema {
                 BorderFactory.createEmptyBorder(6, 10, 6, 10));
     }
 
-    /** Combo datar: garis tipis, panah kecil, dan isi daftar yang lapang, selaras dengan kolom teks. */
     public static void gayaCombo(JComboBox<?> c) {
         c.setUI(new ComboDatar());
         c.setFont(font(Font.PLAIN, 14));
@@ -197,7 +188,6 @@ public final class Tema {
         t.getTableHeader().setPreferredSize(new java.awt.Dimension(0, 38));
     }
 
-    /** Warna latar baris selang-seling untuk tabel. */
     public static Color warnaBaris(int baris, boolean terpilih) {
         if (terpilih) return new Color(0xD3EBDC);
         return baris % 2 == 0 ? Color.WHITE : new Color(0xF8FAF7);

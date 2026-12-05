@@ -42,7 +42,6 @@ import service.PanenService;
  * @author Ilyas
  */
 
-/** Halaman utama: cuaca terkini sebagai sorotan, lalu ringkasan kondisi kebun. */
 public class DashboardPanel extends JPanel implements HalamanSegar {
     private static final Color PUTIH_REDUP = new Color(255, 255, 255, 190);
     private static final Preferences PREF = Preferences.userNodeForPackage(DashboardPanel.class);
@@ -52,7 +51,6 @@ public class DashboardPanel extends JPanel implements HalamanSegar {
     private final PanenService panenService;
     private final BarisPesan pesan = new BarisPesan();
 
-    // Kartu cuaca
     private final JLabel lblLokasi = new JLabel("Memuat lokasi...");
     private final JLabel lblSuhu = new JLabel("--°");
     private final JLabel lblKondisi = new JLabel(" ");
@@ -68,14 +66,12 @@ public class DashboardPanel extends JPanel implements HalamanSegar {
     private boolean mengisiCombo = false;
     private DataCuaca cuacaSaatIni;
 
-    // Statistik
     private final JLabel nilaiTotal = new JLabel("0");
     private final JLabel nilaiTindakan = new JLabel("0");
     private final JLabel nilaiSiap = new JLabel("0");
     private final JLabel nilaiHasil = new JLabel("0 kg");
     private final JLabel catatanTindakan = Tema.teksRedup("Belum ada data");
 
-    // Daftar perhatian
     private final DefaultTableModel modelPerhatian = new DefaultTableModel(
             new String[]{"Tanaman", "Kondisi", "Rekomendasi"}, 0) {
         @Override
@@ -106,7 +102,6 @@ public class DashboardPanel extends JPanel implements HalamanSegar {
         pulihkanLokasiTerakhir();
     }
 
-    // ------------------------------------------------------------------ tampilan
 
     private void susunTampilan() {
         setLayout(new BorderLayout());
@@ -155,10 +150,6 @@ public class DashboardPanel extends JPanel implements HalamanSegar {
         return p;
     }
 
-    /**
-     * Baris sorotan: cuaca di kiri (hanya menampilkan), pengaturan lokasi dan tombol terapkan di kanan
-     * (hanya untuk bertindak). Dipisah agar tiap kartu punya satu tugas.
-     */
     private JPanel buatBarisAtas() {
         JPanel baris = new JPanel(new GridBagLayout()) {
             @Override
@@ -211,7 +202,6 @@ public class DashboardPanel extends JPanel implements HalamanSegar {
         }
     }
 
-    /** Sorotan halaman ini: cuaca di lokasi kebun. */
     private KartuPanel buatKartuCuaca() {
         KartuPanel kartu = new KartuPanel(new BorderLayout(0, 20), Tema.HIJAU_TUA, new Color(0x3E8E5A), 20);
         kartu.setBorder(BorderFactory.createEmptyBorder(26, 30, 24, 30));
@@ -241,7 +231,6 @@ public class DashboardPanel extends JPanel implements HalamanSegar {
         atas.add(lblSimulasi);
         kartu.add(atas, BorderLayout.NORTH);
 
-        // Tiga ukuran di dasar kartu, dipisah garis tipis dari suhu
         JPanel ukuran = new JPanel(new GridLayout(1, 3, 24, 0));
         ukuran.setOpaque(false);
         ukuran.setBorder(BorderFactory.createCompoundBorder(
@@ -267,7 +256,6 @@ public class DashboardPanel extends JPanel implements HalamanSegar {
         return p;
     }
 
-    /** Pengaturan lokasi cuaca dan tombol untuk menerapkannya ke kebun. */
     private KartuPanel buatPanelLokasi() {
         KartuPanel k = new KartuPanel(new GridBagLayout()) {
             @Override
@@ -371,7 +359,6 @@ public class DashboardPanel extends JPanel implements HalamanSegar {
         return kartu;
     }
 
-    /** Keadaan kosong atau gagal: satu judul, satu penjelasan, dan tombol bila bisa dicoba lagi. */
     private JPanel buatKeadaanKosong() {
         lblJudulKosong.setFont(Tema.font(Font.BOLD, 16));
         lblJudulKosong.setForeground(Tema.TEKS);
@@ -398,7 +385,6 @@ public class DashboardPanel extends JPanel implements HalamanSegar {
         return p;
     }
 
-    // ------------------------------------------------------------------ data kebun
 
     @Override
     public void muatUlang() {
@@ -418,7 +404,6 @@ public class DashboardPanel extends JPanel implements HalamanSegar {
         areaDaftar.revalidate();
     }
 
-    /** Saat data gagal dimuat, angka 0 akan menyesatkan; tampilkan tanda kosong. */
     private void kosongkanStatistik() {
         nilaiTotal.setText("–");
         nilaiTindakan.setText("–");
@@ -465,7 +450,6 @@ public class DashboardPanel extends JPanel implements HalamanSegar {
         areaDaftar.revalidate();
     }
 
-    // ------------------------------------------------------------------ cuaca
 
     private void pulihkanLokasiTerakhir() {
         Lokasi awal = new Lokasi(

@@ -1,0 +1,26 @@
+@startuml
+actor Pengguna
+participant DashboardPanel
+participant Tugas
+participant CuacaService
+participant KebunManager
+participant "API Open-Meteo" as API
+database MySQL
+
+Pengguna -> DashboardPanel : cari kota / pilih lokasi
+DashboardPanel -> Tugas : jalankan(ambilCuaca)
+Tugas -> CuacaService : ambilCuaca(lat, lon)
+CuacaService -> API : HTTP GET forecast
+CuacaService --> DashboardPanel : DataCuaca (tampilkanCuaca)
+Pengguna -> DashboardPanel : klik "Terapkan ke semua tanaman"
+DashboardPanel -> Pengguna : dialog konfirmasi
+Pengguna -> DashboardPanel : Terapkan
+DashboardPanel -> Tugas : jalankan(...)
+Tugas -> KebunManager : getSemuaTanaman()
+loop setiap tanaman
+  Tugas -> KebunManager : updateKondisiLingkungan(id, tanah, suhu)
+  KebunManager -> MySQL : SELECT + UPDATE tanaman
+end
+DashboardPanel -> Pengguna : "N tanaman diperbarui"
+DashboardPanel -> DashboardPanel : muatUlang()
+@enduml

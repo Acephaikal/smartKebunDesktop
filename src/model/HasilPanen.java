@@ -4,7 +4,6 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
-/** Hasil perhitungan estimasi waktu dan jumlah panen untuk satu tanaman. */
 public class HasilPanen {
 
     public enum Status {
@@ -43,7 +42,6 @@ public class HasilPanen {
         return tanggalPanen.format(FORMAT_TANGGAL);
     }
 
-    /** Kalimat ringkas untuk ditampilkan di hasil analisis. */
     public String ringkasan() {
         String waktu;
         if (sisaHari > 0) {

@@ -84,7 +84,6 @@ public class RiwayatPanel extends JPanel implements HalamanSegar {
         isi.setLayout(new BorderLayout(0, 16));
         isi.setBorder(BorderFactory.createEmptyBorder(24, 28, 24, 28));
 
-        // Kepala: judul di kiri, tombol Export menonjol di kanan
         JPanel kepala = new JPanel(new BorderLayout());
         kepala.setOpaque(false);
         JPanel kiri = new JPanel(new java.awt.GridLayout(2, 1, 0, 2));
@@ -106,7 +105,6 @@ public class RiwayatPanel extends JPanel implements HalamanSegar {
         kepala.add(kanan, BorderLayout.EAST);
         isi.add(kepala, BorderLayout.NORTH);
 
-        // Isi: baris alat + tabel
         KartuPanel kartu = new KartuPanel(new BorderLayout(0, 10));
         kartu.setBorder(BorderFactory.createEmptyBorder(16, 18, 16, 18));
 
@@ -231,7 +229,6 @@ public class RiwayatPanel extends JPanel implements HalamanSegar {
         });
     }
 
-    // ------------------------------------------------------------------ data
 
     @Override
     public void muatUlang() {
@@ -283,7 +280,6 @@ public class RiwayatPanel extends JPanel implements HalamanSegar {
         lblJumlah.setText(kata.isEmpty() ? daftar.size() + " riwayat" : tampil + " dari " + daftar.size());
     }
 
-    // ------------------------------------------------------------------ aksi
 
     private void aksiExport() {
         if (daftar.isEmpty()) {

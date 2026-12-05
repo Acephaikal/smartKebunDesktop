@@ -1,0 +1,24 @@
+@startuml
+skinparam classAttributeIconSize 0
+hide empty members
+
+class KebunManager
+class AnalisisService
+class KoneksiDB
+abstract class Tanaman
+class TanamanSayur
+class TanamanBuah
+class KondisiLingkungan
+class RiwayatAnalisis
+
+Tanaman <|-- TanamanSayur
+Tanaman <|-- TanamanBuah
+Tanaman *-- KondisiLingkungan
+
+KebunManager ..> Tanaman : kelola
+KebunManager ..> KondisiLingkungan : create
+AnalisisService ..> Tanaman : analisis
+AnalisisService ..> RiwayatAnalisis : create
+KebunManager ..> KoneksiDB
+AnalisisService ..> KoneksiDB
+@enduml

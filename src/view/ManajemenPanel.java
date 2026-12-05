@@ -47,7 +47,6 @@ import service.PanenService;
  * @author Ilyas
  */
 
-/** Kelola tanaman. Sorotan halaman ini: tabel dengan status panen berwarna. */
 public class ManajemenPanel extends JPanel implements HalamanSegar {
     private static final String PILIH_KATALOG = "Pilih dari katalog (opsional)";
     private static final String JENIS_SAYUR = "Tanaman Sayur";
@@ -116,7 +115,6 @@ public class ManajemenPanel extends JPanel implements HalamanSegar {
         keluarModeEdit();
     }
 
-    // ------------------------------------------------------------------ tampilan
 
     private void susunTampilan() {
         setLayout(new BorderLayout());
@@ -131,7 +129,7 @@ public class ManajemenPanel extends JPanel implements HalamanSegar {
         atas.setOpaque(false);
         atas.setLayout(new BoxLayout(atas, BoxLayout.Y_AXIS));
         atas.add(buatKepala());
-        atas.add(Box.createVerticalStrut(14));
+        atas.add(Box.createVerticalStrut(12));
         atas.add(buatKartuForm());
         isi.add(atas, BorderLayout.NORTH);
         isi.add(buatKartuTabel(), BorderLayout.CENTER);
@@ -244,8 +242,8 @@ public class ManajemenPanel extends JPanel implements HalamanSegar {
     }
 
     private KartuPanel buatKartuTabel() {
-        KartuPanel kartu = new KartuPanel(new BorderLayout(0, 10));
-        kartu.setBorder(BorderFactory.createEmptyBorder(16, 18, 16, 18));
+        KartuPanel kartu = new KartuPanel(new BorderLayout(0, 8));
+        kartu.setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
 
         JPanel kepala = new JPanel(new BorderLayout());
         kepala.setOpaque(false);
@@ -272,6 +270,9 @@ public class ManajemenPanel extends JPanel implements HalamanSegar {
             tabel.getColumnModel().getColumn(i).setPreferredWidth(lebar[i]);
             tabel.getColumnModel().getColumn(i).setMinWidth(minim[i]);
         }
+
+        int tinggiDuaBaris = tabel.getRowHeight() * 2 + 46;
+        tabel.setPreferredScrollableViewportSize(new Dimension(0, tabel.getRowHeight() * 2));
         JScrollPane gulir = new JScrollPane(tabel);
         gulir.setBorder(BorderFactory.createLineBorder(Tema.GARIS));
         gulir.getViewport().setBackground(Color.WHITE);
@@ -303,7 +304,6 @@ public class ManajemenPanel extends JPanel implements HalamanSegar {
             "Pilih satu tanaman di tabel, lalu klik \"Analisis dan simpan ke riwayat\"\n"
             + "untuk melihat kebutuhan air, jadwal siram, pupuk, dan perkiraan panen.";
 
-    // ------------------------------------------------------------------ aksi
 
     private void pasangAksi() {
         cmbKatalog.addActionListener(e -> {
@@ -427,7 +427,6 @@ public class ManajemenPanel extends JPanel implements HalamanSegar {
         });
     }
 
-    // ------------------------------------------------------------------ data
 
     @Override
     public void muatUlang() {
@@ -468,7 +467,6 @@ public class ManajemenPanel extends JPanel implements HalamanSegar {
         return daftar.get(baris);
     }
 
-    // ------------------------------------------------------------------ form
 
     private void masukModeEdit(Tanaman t) {
         sedangDiedit = t;
@@ -557,7 +555,6 @@ public class ManajemenPanel extends JPanel implements HalamanSegar {
         return d.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
     }
 
-    /** Isian form yang sudah divalidasi dan siap dijadikan objek Tanaman. */
     private static class DataForm {
         final String jenis;
         final String nama;

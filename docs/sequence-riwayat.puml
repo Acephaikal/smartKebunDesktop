@@ -1,0 +1,24 @@
+@startuml
+actor Pengguna
+participant MainFrame
+participant RiwayatPanel
+participant Tugas
+participant AnalisisService
+database MySQL
+
+Pengguna -> MainFrame : klik menu "Riwayat"
+MainFrame -> RiwayatPanel : muatUlang()
+RiwayatPanel -> Tugas : jalankan(getSemuaRiwayat, onSukses, onError)
+Tugas -> AnalisisService : getSemuaRiwayat()
+AnalisisService -> MySQL : SELECT * FROM riwayat_analisis
+AnalisisService --> Tugas : List<RiwayatAnalisis>
+alt berhasil
+  Tugas --> RiwayatPanel : onSukses(daftar)
+  RiwayatPanel -> RiwayatPanel : isiTabel(), terapkanFilter()
+  RiwayatPanel -> Pengguna : tampilkan tabel
+else gagal
+  Tugas --> RiwayatPanel : onError(e)
+  RiwayatPanel -> Pengguna : pesan error
+end
+MainFrame -> MainFrame : tataHalaman.show("RIWAYAT")
+@enduml

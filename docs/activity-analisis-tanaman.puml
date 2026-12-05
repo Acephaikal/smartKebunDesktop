@@ -1,0 +1,24 @@
+@startuml
+start
+:Pengguna memilih satu tanaman di tabel;
+:Klik "Analisis dan simpan ke riwayat";
+:Sistem membuat ID riwayat (ANL-xxx);
+fork
+  :hitungKebutuhanAir();
+fork again
+  :buatJadwalPenyiraman();
+fork again
+  :hitungPemupukan();
+fork again
+  :analisisRekomendasi();
+end fork
+:Simpan hasil ke tabel riwayat_analisis (INSERT);
+if (Berhasil disimpan?) then (ya)
+  :Hitung perkiraan panen;
+  :Tampilkan hasil analisis dan panen\ndi kotak "Hasil analisis";
+  :Tampilkan pesan "tersimpan di Riwayat";
+else (tidak)
+  :Tampilkan "Analisis gagal" beserta penyebab;
+endif
+stop
+@enduml

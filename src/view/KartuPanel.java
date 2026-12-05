@@ -8,12 +8,7 @@ import java.awt.LayoutManager;
 import java.awt.RenderingHints;
 import javax.swing.JPanel;
 
-/**
- *
- * @author Ilyas
- */
 
-/** Panel dengan sudut membulat; dapat berlatar polos atau gradien. */
 public class KartuPanel extends JPanel {
     private final Color warnaAtas;
     private final Color warnaBawah;

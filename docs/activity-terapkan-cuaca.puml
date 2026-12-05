@@ -1,0 +1,29 @@
+@startuml
+start
+:Pengguna mencari / memilih lokasi;
+:Sistem mengambil cuaca dari API Open-Meteo;
+if (Cuaca berhasil dimuat?) then (tidak)
+  :Tampilkan "Cuaca belum tersedia";
+  stop
+else (ya)
+  :Tampilkan suhu, kelembapan, hujan,\nperkiraan kelembapan tanah;
+endif
+:Pengguna klik "Terapkan ke semua tanaman";
+:Sistem menampilkan dialog konfirmasi;
+if (Pengguna setuju?) then (tidak)
+  stop
+else (ya)
+  :Ambil semua tanaman;
+  while (Masih ada tanaman?) is (ya)
+    if (Centang kelembapan tanah?) then (ya)
+      :Ubah suhu dan kelembapan tanah;
+    else (tidak)
+      :Ubah suhu saja;
+    endif
+    :UPDATE tabel tanaman;
+  endwhile (tidak)
+  :Tampilkan "N tanaman diperbarui";
+  :Muat ulang Dashboard;
+endif
+stop
+@enduml
