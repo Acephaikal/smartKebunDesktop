@@ -1,0 +1,21 @@
+@startuml
+start
+:Pengguna mengisi form tanaman\n(nama, jenis, tanggal tanam, luas,\nkelembapan, suhu);
+:Klik "Tambah tanaman";
+:Sistem membaca dan memvalidasi form;
+if (Input valid?) then (tidak)
+  :Tampilkan peringatan\ndan fokus ke kolom salah;
+  stop
+else (ya)
+  :Sistem membuat ID baru (TNM-xxx);
+  :Sistem membuat objek TanamanSayur / TanamanBuah\n(setter memvalidasi ulang);
+  :Simpan ke tabel tanaman (INSERT);
+  if (Berhasil disimpan?) then (ya)
+    :Tampilkan pesan sukses;
+    :Kosongkan form dan muat ulang tabel;
+  else (tidak)
+    :Tampilkan pesan error ramah;
+  endif
+endif
+stop
+@enduml
