@@ -24,7 +24,6 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import javax.swing.table.DefaultTableModel;
-import javax.swing.table.TableColumn;
 import javax.swing.table.TableRowSorter;
 import model.RiwayatAnalisis;
 import service.AnalisisService;
@@ -54,15 +53,16 @@ public class RiwayatPanel extends JPanel implements HalamanSegar {
             return false;
         }
     };
-    private final JTable tabel = new TabelResponsif(modelTabel);
-    private PembungkusKolom pembungkus;
-
-    /** Jadwal siram dan pemupukan hanya jadi kolom bila tabel cukup lebar; selain itu tampil di panel detail. */
-    private static final int LEBAR_KOLOM_PENUH = 1120;
-    private TableColumn kolomJadwal;
-    private TableColumn kolomPupuk;
-    private boolean kolomPanjangTampil = true;
-    private JPanel panelDetail;
+    private final JTable tabel = new JTable(modelTabel) {
+        /** Tabel mengikuti lebar jendela; baru menggulir ke samping bila lebih sempit dari lebar minimum kolom. */
+        @Override
+        public boolean getScrollableTracksViewportWidth() {
+            if (!(getParent() instanceof javax.swing.JViewport)) return super.getScrollableTracksViewportWidth();
+            int minim = 0;
+            for (int i = 0; i < getColumnCount(); i++) minim += getColumnModel().getColumn(i).getMinWidth();
+            return getParent().getWidth() >= minim;
+        }
+    };
     private final TableRowSorter<DefaultTableModel> penyaring = new TableRowSorter<>(modelTabel);
     private final CardLayout kartuIsi = new CardLayout();
     private final JPanel areaIsi = new JPanel(kartuIsi);
@@ -135,21 +135,16 @@ public class RiwayatPanel extends JPanel implements HalamanSegar {
             tabel.getColumnModel().getColumn(i).setMinWidth(minim[i]);
         }
         // Teks panjang membungkus ke baris berikutnya, jadi terbaca penuh tanpa geser ke samping
-        pembungkus = new PembungkusKolom(tabel, 2, 6, 7, 8);
-        kolomJadwal = tabel.getColumnModel().getColumn(6);
-        kolomPupuk = tabel.getColumnModel().getColumn(7);
+        Tema.bungkusKolom(tabel, 2, 8);
+        // Jadwal siram dan pemupukan tetap ada di data (dan ikut pencarian serta export),
+        // tetapi ditampilkan di panel detail agar tabel tidak berdesakan di layar kecil.
+        tabel.removeColumn(tabel.getColumnModel().getColumn(7));
+        tabel.removeColumn(tabel.getColumnModel().getColumn(6));
         JScrollPane gulir = new JScrollPane(tabel);
         gulir.setBorder(BorderFactory.createLineBorder(Tema.GARIS));
         gulir.getViewport().setBackground(Color.WHITE);
         gulir.setPreferredSize(new java.awt.Dimension(0, 38 + 8 * 36));
         Tema.gayaGulir(gulir);
-        // Semua sembilan kolom tampil di jendela lebar; di jendela sempit dua kolom terpanjang pindah ke panel detail.
-        gulir.addComponentListener(new java.awt.event.ComponentAdapter() {
-            @Override
-            public void componentResized(java.awt.event.ComponentEvent e) {
-                aturKolomPanjang(gulir.getWidth() >= LEBAR_KOLOM_PENUH);
-            }
-        });
 
         lblKosong.setFont(Tema.font(Font.PLAIN, 14));
         lblKosong.setForeground(Tema.TEKS_REDUP);
@@ -186,14 +181,13 @@ public class RiwayatPanel extends JPanel implements HalamanSegar {
     }
 
     private JPanel buatPanelDetail() {
-        JPanel p = panelDetail = new JPanel(new java.awt.GridLayout(1, 2, 24, 0));
+        JPanel p = new JPanel(new java.awt.GridLayout(1, 2, 24, 0));
         p.setOpaque(false);
         p.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createMatteBorder(1, 0, 0, 0, Tema.GARIS),
                 BorderFactory.createEmptyBorder(14, 2, 0, 2)));
         p.add(blokDetail("Jadwal siram", isiJadwal));
         p.add(blokDetail("Pemupukan", isiPupuk));
-        p.setVisible(!kolomPanjangTampil);
         return p;
     }
 
@@ -203,23 +197,6 @@ public class RiwayatPanel extends JPanel implements HalamanSegar {
         b.add(Tema.labelField(judul), BorderLayout.NORTH);
         b.add(isi, BorderLayout.CENTER);
         return b;
-    }
-
-    /** Menampilkan atau menyembunyikan kolom Jadwal siram dan Pemupukan. Datanya tetap ada di model. */
-    private void aturKolomPanjang(boolean tampil) {
-        if (tampil == kolomPanjangTampil) return;
-        kolomPanjangTampil = tampil;
-        if (tampil) {
-            tabel.addColumn(kolomJadwal);
-            tabel.moveColumn(tabel.getColumnCount() - 1, 6);
-            tabel.addColumn(kolomPupuk);
-            tabel.moveColumn(tabel.getColumnCount() - 1, 7);
-        } else {
-            tabel.removeColumn(kolomPupuk);
-            tabel.removeColumn(kolomJadwal);
-        }
-        panelDetail.setVisible(!tampil);
-        panelDetail.getParent().revalidate();
     }
 
     private void tampilkanDetail() {
