@@ -82,16 +82,7 @@ public class ManajemenPanel extends JPanel implements HalamanSegar {
             return false;
         }
     };
-    private final JTable tabel = new JTable(modelTabel) {
-        /** Mengikuti lebar jendela; menggulir ke samping hanya bila lebih sempit dari lebar minimum kolom. */
-        @Override
-        public boolean getScrollableTracksViewportWidth() {
-            if (!(getParent() instanceof javax.swing.JViewport)) return super.getScrollableTracksViewportWidth();
-            int minim = 0;
-            for (int i = 0; i < getColumnCount(); i++) minim += getColumnModel().getColumn(i).getMinWidth();
-            return getParent().getWidth() >= minim;
-        }
-    };
+    private final JTable tabel = new TabelResponsif(modelTabel);
     private final JTextArea txtHasil = new JTextArea(5, 40);
 
     private List<Tanaman> daftar = new ArrayList<>();
@@ -271,8 +262,6 @@ public class ManajemenPanel extends JPanel implements HalamanSegar {
             tabel.getColumnModel().getColumn(i).setMinWidth(minim[i]);
         }
 
-        int tinggiDuaBaris = tabel.getRowHeight() * 2 + 46;
-        tabel.setPreferredScrollableViewportSize(new Dimension(0, tabel.getRowHeight() * 2));
         JScrollPane gulir = new JScrollPane(tabel);
         gulir.setBorder(BorderFactory.createLineBorder(Tema.GARIS));
         gulir.getViewport().setBackground(Color.WHITE);
