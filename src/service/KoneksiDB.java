@@ -7,7 +7,7 @@ import java.sql.SQLException;
 public class KoneksiDB {
     private static final String URL = "jdbc:mysql://localhost:3306/db_smartkebun?useSSL=false&serverTimezone=Asia/Jakarta";
     private static final String USER = "root";
-    private static final String PASSWORD = ""; // Kosongkan jika memakai default XAMPP/Laragon
+    private static final String PASSWORD = "";
 
     public static Connection getConnection() throws SQLException {
         try {

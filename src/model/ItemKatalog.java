@@ -1,9 +1,8 @@
 package model;
 
-/** Satu entri katalog tanaman: patokan masa panen dan hasil panen per m². */
 public class ItemKatalog {
     private final String nama;
-    private final String jenis; // "Tanaman Sayur" atau "Tanaman Buah"
+    private final String jenis;
     private final int masaPanenHari;
     private final double hasilKgPerM2;
 

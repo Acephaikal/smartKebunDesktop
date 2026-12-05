@@ -29,12 +29,7 @@ import service.KebunManager;
 import service.KoneksiDB;
 import service.PanenService;
 
-/**
- *
-- @author Ilyas
- */
 
-/** Jendela utama: sidebar navigasi, halaman, dan indikator koneksi database. */
 public class MainFrame extends JFrame {
     private static final String HAL_DASHBOARD = "DASHBOARD";
     private static final String HAL_TANAMAN = "TANAMAN";
@@ -147,7 +142,6 @@ public class MainFrame extends JFrame {
         tataHalaman.show(areaHalaman, nama);
     }
 
-    // ------------------------------------------------------------------ koneksi
 
     private void periksaKoneksi() {
         if (sedangMemeriksa) return;
@@ -170,9 +164,7 @@ public class MainFrame extends JFrame {
         lblStatus.setText(tersambung ? "Terhubung ke database" : "Offline, cek koneksi");
     }
 
-    // ------------------------------------------------------------------ komponen kecil
 
-    /** Tombol navigasi: item aktif diberi blok terang dan garis aksen di kiri. */
     private static class ItemNav extends JToggleButton {
         ItemNav(String teks) {
             super(teks);
@@ -234,7 +226,6 @@ public class MainFrame extends JFrame {
         try {
             UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName());
         } catch (Exception ignored) {
-            // Tetap memakai tampilan bawaan bila gagal.
         }
         UIManager.put("OptionPane.messageFont", Tema.font(Font.PLAIN, 14));
         UIManager.put("OptionPane.buttonFont", Tema.font(Font.BOLD, 13));

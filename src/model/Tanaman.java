@@ -4,7 +4,7 @@ public abstract class Tanaman implements RekomendasiTindakan {
     private String idTanaman;
     private String namaTanaman;
     private int umurHari;
-    private double luasLahan; // dalam m2
+    private double luasLahan;
     private KondisiLingkungan lingkungan;
 
     public Tanaman(String idTanaman, String namaTanaman, int umurHari, double luasLahan, KondisiLingkungan lingkungan) {
@@ -15,7 +15,6 @@ public abstract class Tanaman implements RekomendasiTindakan {
         setLingkungan(lingkungan);
     }
 
-    // Method abstrak yang wajib di-override oleh subclass (Polymorphism)
     public abstract String getJenisTanaman();
     public abstract boolean isButuhTindakanSegera();
 

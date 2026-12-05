@@ -21,7 +21,7 @@ public class AnalisisService {
              ResultSet rs = stmt.executeQuery()) {
 
             if (rs.next()) {
-                String lastId = rs.getString("id_riwayat"); // Contoh: ANL-003
+                String lastId = rs.getString("id_riwayat");
                 int nomor = Integer.parseInt(lastId.substring(4)) + 1;
                 return String.format("ANL-%03d", nomor);
             }
@@ -39,7 +39,6 @@ public class AnalisisService {
         String idRiwayat = generateIdRiwayat();
         String waktu = LocalDateTime.now().format(formatter);
 
-        // Pemanggilan method polimorfik
         double kebutuhanAir = tanaman.hitungKebutuhanAir();
         String jadwal = tanaman.buatJadwalPenyiraman();
         String pupuk = tanaman.hitungPemupukan();

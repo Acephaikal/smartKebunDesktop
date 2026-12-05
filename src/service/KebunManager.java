@@ -22,7 +22,7 @@ public class KebunManager {
              ResultSet rs = stmt.executeQuery()) {
 
             if (rs.next()) {
-                String lastId = rs.getString("id_tanaman"); // Contoh: TNM-004
+                String lastId = rs.getString("id_tanaman");
                 nomorDb = Integer.parseInt(lastId.substring(4));
             }
         } catch (SQLException | NumberFormatException e) {
@@ -121,7 +121,6 @@ public class KebunManager {
         }
     }
 
-    // Hapus berdasarkan index baris tabel (untuk kebutuhan JTable di Frontend GUI)
     public boolean hapusTanaman(int index) {
         List<Tanaman> daftar = getSemuaTanaman();
         if (index < 0 || index >= daftar.size()) {
@@ -131,7 +130,6 @@ public class KebunManager {
         return hapusTanaman(idTarget);
     }
 
-    // Hapus berdasarkan ID tanaman
     public boolean hapusTanaman(String idTanaman) {
         String sql = "DELETE FROM tanaman WHERE id_tanaman = ?";
         try (Connection conn = KoneksiDB.getConnection();

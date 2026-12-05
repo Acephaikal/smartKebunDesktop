@@ -20,7 +20,6 @@ public class TanamanSayur extends Tanaman {
 
     @Override
     public double hitungKebutuhanAir() {
-        // Dasar: 3.0 liter per m2. Jika kelembapan < 60%, kebutuhan air naik 50%
         double dasar = getLuasLahan() * 3.0;
         if (getLingkungan().getKelembapanTanah() < 60) {
             return dasar * 1.5;
@@ -30,7 +29,7 @@ public class TanamanSayur extends Tanaman {
 
     @Override
     public String hitungPemupukan() {
-        double dosis = getLuasLahan() * 15.0; // 15 gram per m2
+        double dosis = getLuasLahan() * 15.0;
         if (getUmurHari() < 14) {
             return String.format("Pupuk Organik Cair (%.1f gr) - Fase Awal Daun", dosis);
         } else if (getUmurHari() <= 30) {

@@ -42,12 +42,7 @@ import service.KatalogTanaman;
 import service.KebunManager;
 import service.PanenService;
 
-/**
- *
-- @author Ilyas
- */
 
-/** Kelola tanaman. Sorotan halaman ini: tabel dengan status panen berwarna. */
 public class ManajemenPanel extends JPanel implements HalamanSegar {
     private static final String PILIH_KATALOG = "Pilih dari katalog (opsional)";
     private static final String JENIS_SAYUR = "Tanaman Sayur";

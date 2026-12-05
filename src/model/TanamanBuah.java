@@ -20,7 +20,6 @@ public class TanamanBuah extends Tanaman {
 
     @Override
     public double hitungKebutuhanAir() {
-        // Dasar: 5.0 liter per m2. Jika kelembapan < 45%, kebutuhan air naik 40%
         double dasar = getLuasLahan() * 5.0;
         if (getLingkungan().getKelembapanTanah() < 45) {
             return dasar * 1.4;
@@ -30,7 +29,7 @@ public class TanamanBuah extends Tanaman {
 
     @Override
     public String hitungPemupukan() {
-        double dosis = getLuasLahan() * 25.0; // 25 gram per m2
+        double dosis = getLuasLahan() * 25.0;
         if (getUmurHari() < 30) {
             return String.format("Pupuk NPK Seimbang (%.1f gr) - Fase Vegetatif", dosis);
         } else if (getUmurHari() < 75) {
