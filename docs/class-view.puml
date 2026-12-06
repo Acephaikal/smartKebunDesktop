@@ -1,11 +1,15 @@
 @startuml
 hide empty members
-interface HalamanSegar { +muatUlang() }
+interface HalamanSegar {
+  +muatUlang()
+}
 class MainFrame
 class DashboardPanel
 class ManajemenPanel
 class RiwayatPanel
-class Tugas { +{static} jalankan(Callable, Consumer, Consumer) }
+class Tugas {
+  +{static} jalankan(Callable, Consumer, Consumer)
+}
 class KebunManager
 class AnalisisService
 class CuacaService

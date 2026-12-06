@@ -1,4 +1,4 @@
-# SmartKebunDesktop
+﻿# SmartKebunDesktop
 
 Aplikasi desktop untuk mengelola kebun: mencatat tanaman, memantau cuaca,
 menganalisis kebutuhan perawatan, dan menyimpan riwayat analisis.
@@ -11,17 +11,17 @@ Dibuat untuk tugas UAS Pemrograman Berorientasi Objek.
 - Riwayat: tabel analisis, pencarian, hapus, ekspor CSV
 
 ## Teknologi
-- Java Swing, NetBeans (JDK [ISI versi])
+- Java Swing, NetBeans (JDK 26)
 - MySQL/MariaDB + JDBC (`mysql-connector-j` di folder `lib`)
 - API Open-Meteo (cuaca dan pencarian lokasi, perlu internet)
 
 ## Struktur Project
 ```
 src/
- ├─ Main.java
- ├─ model/     (Tanaman, TanamanSayur, TanamanBuah, KondisiLingkungan, ...)
- ├─ service/   (KebunManager, AnalisisService, CuacaService, ...)
- └─ view/      (MainFrame, DashboardPanel, ManajemenPanel, RiwayatPanel, ...)
+ â”œâ”€ Main.java
+ â”œâ”€ model/     (Tanaman, TanamanSayur, TanamanBuah, KondisiLingkungan, ...)
+ â”œâ”€ service/   (KebunManager, AnalisisService, CuacaService, ...)
+ â””â”€ view/      (MainFrame, DashboardPanel, ManajemenPanel, RiwayatPanel, ...)
 database/      (db_smartkebun.sql)
 docs/          (diagram UML dalam format PlantUML)
 ```

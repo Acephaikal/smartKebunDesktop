@@ -1,0 +1,59 @@
+@startuml
+skinparam classAttributeIconSize 0
+hide empty members
+
+class RiwayatAnalisis {
+  -idRiwayat: String
+  -waktuAnalisis: String
+  -idTanaman: String
+  -namaTanaman: String
+  -jenisTanaman: String
+  -kelembapanTanah: double
+  -suhuUdara: double
+  -kebutuhanAir: double
+  -jadwalPenyiraman: String
+  -pemupukan: String
+  -rekomendasi: String
+}
+
+class DataCuaca {
+  -suhuUdara: double
+  -kelembapanUdara: double
+  -curahHujanMm: double
+  -estimasiKelembapanTanah: double
+  -kondisi: String
+  -waktuPengamatan: String
+  -simulasi: boolean
+}
+
+class HasilPanen {
+  -tanggalPanen: LocalDate
+  -sisaHari: int
+  -status: Status
+  -estimasiKg: double
+  +getTanggalPanenFormatted(): String
+  +ringkasan(): String
+}
+
+enum "HasilPanen.Status" as Status {
+  TUMBUH
+  SEGERA
+  SIAP
+}
+
+class ItemKatalog {
+  -nama: String
+  -jenis: String
+  -masaPanenHari: int
+  -hasilKgPerM2: double
+}
+
+class Lokasi {
+  -nama: String
+  -wilayah: String
+  -latitude: double
+  -longitude: double
+}
+
+HasilPanen *-- Status
+@enduml

@@ -1,0 +1,63 @@
+@startuml
+skinparam classAttributeIconSize 0
+hide empty members
+
+interface RekomendasiTindakan {
+  +hitungKebutuhanAir(): double
+  +hitungPemupukan(): String
+  +buatJadwalPenyiraman(): String
+  +analisisRekomendasi(): String
+}
+
+abstract class Tanaman {
+  -idTanaman: String
+  -namaTanaman: String
+  -umurHari: int
+  -luasLahan: double
+  -lingkungan: KondisiLingkungan
+  +{abstract} getJenisTanaman(): String
+  +{abstract} isButuhTindakanSegera(): boolean
+  +getIdTanaman(): String
+  +setIdTanaman(String)
+  +getNamaTanaman(): String
+  +setNamaTanaman(String)
+  +getUmurHari(): int
+  +setUmurHari(int)
+  +getLuasLahan(): double
+  +setLuasLahan(double)
+  +getLingkungan(): KondisiLingkungan
+  +setLingkungan(KondisiLingkungan)
+}
+
+class TanamanSayur {
+  +getJenisTanaman(): String
+  +isButuhTindakanSegera(): boolean
+  +hitungKebutuhanAir(): double
+  +hitungPemupukan(): String
+  +buatJadwalPenyiraman(): String
+  +analisisRekomendasi(): String
+}
+
+class TanamanBuah {
+  +getJenisTanaman(): String
+  +isButuhTindakanSegera(): boolean
+  +hitungKebutuhanAir(): double
+  +hitungPemupukan(): String
+  +buatJadwalPenyiraman(): String
+  +analisisRekomendasi(): String
+}
+
+class KondisiLingkungan {
+  -kelembapanTanah: double
+  -suhuUdara: double
+  +getKelembapanTanah(): double
+  +setKelembapanTanah(double)
+  +getSuhuUdara(): double
+  +setSuhuUdara(double)
+}
+
+RekomendasiTindakan <|.. Tanaman
+Tanaman <|-- TanamanSayur
+Tanaman <|-- TanamanBuah
+Tanaman *-- KondisiLingkungan : lingkungan
+@enduml

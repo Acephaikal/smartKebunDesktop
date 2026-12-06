@@ -1,0 +1,57 @@
+@startuml
+skinparam linetype ortho
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontSize 14
+skinparam rectangle {
+  BorderColor #555555
+  FontColor #000000
+}
+skinparam ArrowColor #333333
+
+rectangle "**Lapisan View (package view)**" as V #FFF4D6 {
+  rectangle "MainFrame\n(CardLayout, sidebar)" as MF #FFFFFF
+  rectangle "DashboardPanel" as DP #FFFFFF
+  rectangle "ManajemenPanel" as MP #FFFFFF
+  rectangle "RiwayatPanel" as RP #FFFFFF
+}
+
+rectangle "**Lapisan Service (package service)**" as S #E3F4E6 {
+  rectangle "KebunManager" as KM #FFFFFF
+  rectangle "AnalisisService" as AS #FFFFFF
+  rectangle "PanenService\nKatalogTanaman" as PS #FFFFFF
+  rectangle "CuacaService" as CS #FFFFFF
+  rectangle "ExportService" as ES #FFFFFF
+  rectangle "KoneksiDB" as KD #FFFFFF
+}
+
+rectangle "**Lapisan Model (package model)**" as M #E4ECFB {
+  rectangle "Tanaman, TanamanSayur,\nTanamanBuah,\nKondisiLingkungan" as M1 #FFFFFF
+  rectangle "RiwayatAnalisis,\nHasilPanen, ItemKatalog,\nLokasi, DataCuaca" as M2 #FFFFFF
+}
+
+rectangle "API\nOpen-Meteo" as API #FBE5E3
+rectangle "Berkas\nCSV" as CSV #FBE5E3
+rectangle "MySQL/MariaDB\ndb_smartkebun" as DB #FBE5E3
+
+MF -[hidden]right- DP
+MF -[hidden]down- KM
+RP -[hidden]down- KD
+DP -[hidden]right- MP
+MP -[hidden]right- RP
+KM -[hidden]right- AS
+AS -[hidden]right- PS
+PS -[hidden]right- CS
+CS -[hidden]right- ES
+ES -[hidden]right- KD
+M1 -[hidden]right- M2
+
+DP -down-> AS : memanggil
+KM -down-> M1 : memakai
+CS -down-> API : HTTP
+ES -down-> CSV : tulis
+KD -down-> DB : JDBC
+M2 -[hidden]right- API
+API -[hidden]right- CSV
+CSV -[hidden]right- DB
+@enduml
